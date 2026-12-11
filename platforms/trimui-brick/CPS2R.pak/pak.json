@@ -1,0 +1,10 @@
+{
+  "name": "CPS2R",
+  "version": "0.1.0",
+  "type": "EMU",
+  "description": "Capcom CPS-1/CPS-2 arcade games recompiled to native ARM64 (tmcleroy/cps2recomp), drawn by the GPU through EGL/GLES2.",
+  "platforms": [
+    "tg5040"
+  ],
+  "launch": "launch.sh"
+}

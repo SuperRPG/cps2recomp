@@ -342,3 +342,8 @@ Fighter*, *Super Gem Fighter*, *Pocket Fighter*, *Vampire Savior*, *Vampire Hunt
 *The Punisher* and their characters are trademarks of Marvel Characters, Inc.; *Alien vs. Predator* and *Cadillacs and Dinosaurs* are
 trademarks of their owners; "CPS-1", "CPS-2" and "QSound" are names and trademarks of their owners, used here only to
 say what the programs work with.
+
+## Trimui Brick (NextUI)
+
+[platforms/trimui-brick](platforms/trimui-brick/README.md) builds the games for the Trimui Brick handheld running
+NextUI, as a NextUI pak (`CPS2R.pak`) drawn by the Brick's PowerVR GPU.

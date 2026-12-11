@@ -9,3 +9,5 @@ rom/
 *.state
 state*.bin
 frame_data.csv
+build-brick/
+platforms/trimui-brick/sysroot/
