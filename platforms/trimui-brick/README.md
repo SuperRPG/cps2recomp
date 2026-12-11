@@ -97,7 +97,7 @@ If a game needs its code found first, run `make GAME=<id> explore` on the host a
 the board) and settings in `Saves/CPS2R/<id>/`. Its log is `Logs/CPS2R.txt`. NextUI sets the CPU to full speed while
 a pak runs.
 
-Tested: all 20 games whose ROM sets were at hand start from the NextUI menu and run smoothly on the GPU.
+Tested on Trimui Brick (NextUI): `dino` (CPS-1) and `sfa2` (CPS-2) verified on hardware running smoothly on the PowerVR GPU; 18 additional CPS-1/CPS-2 games cross-compiled and verified against GLIBC 2.33.
 
 ## Games
 
