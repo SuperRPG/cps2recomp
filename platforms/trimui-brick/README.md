@@ -110,6 +110,7 @@ Tested on Trimui Brick (NextUI): `dino` (CPS-1) and `sfa2` (CPS-2) verified on h
 | `armwar` | Armored Warriors | `armwar.zip` |
 | `avsp` | Alien vs. Predator | `avspu.zip` |
 | `captcomm` | Captain Commando | `captcomm.zip` |
+| `csclub` | Capcom Sports Club | `csclub.zip` |
 | `cybots` | Cyberbots: Fullmetal Madness | `cybots.zip` |
 | `cybotsj` | Cyberbots: Fullmetal Madness Japan | `cybotsj.zip` |
 | `daimakair` | Ghouls n Ghosts Japan | `daimakair.zip` |
@@ -118,9 +119,11 @@ Tested on Trimui Brick (NextUI): `dino` (CPS-1) and `sfa2` (CPS-2) verified on h
 | `dinoj` | Cadillacs and Dinosaurs Japan | `dinoj.zip` |
 | `dstlk` | Darkstalkers | `dstlk.zip` |
 | `ffight` | Final Fight | `ffight.zip` |
+| `ffightae` | Final Fight Anniversary Edition | `ffightae_cps2.zip` (made from `ffight.zip` + `sfa3.zip` by its installer) |
 | `ghouls` | Ghouls n Ghosts | `ghouls.zip` |
 | `gigawing` | Giga Wing | `gigawing.zip` |
 | `hsf2` | Hyper Street Fighter II | `hsf2.zip` |
+| `kod` | The King of Dragons | `kod.zip` |
 | `mbombrd` | Muscle Bomber Duo | `mbombrd.zip` |
 | `mmatrix` | Mars Matrix | `mmatrix.zip` |
 | `msh` | Marvel Super Heroes | `msh.zip` |
@@ -162,6 +165,7 @@ Tested on Trimui Brick (NextUI): `dino` (CPS-1) and `sfa2` (CPS-2) verified on h
 | `vsav2` | Vampire Savior 2 | `vsav2.zip` |
 | `vsav_definitive` | Vampire Savior Definitive | `vsavj.zip` + `vsav2.zip` |
 | `vsavu` | Vampire Savior USA | `vsavu.zip` |
+| `wof` | Warriors of Fate | `wof.zip` |
 | `x19xx` | 19XX: The War Against Destiny | `19xxu.zip` |
 | `xmcota` | X-Men: Children of the Atom | `xmcota.zip` |
 | `xmvsf` | X-Men vs. Street Fighter | `xmvsf.zip` |
