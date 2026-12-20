@@ -64,6 +64,9 @@ enum : unsigned {
     // Set on the launcher: the in-game menu shows it and can only put it back to its first choice (off). For a
     // monitor's resolution, where a mode the monitor cannot take, chosen while playing, could harm it
     kFeatureLauncherOnly = 1024,
+    // Off on both machines in online play, whatever page it is on (port/netplay.cpp: Shared), and so in the match's
+    // record and its replay: a help the board never had that would make the match unfair (Puzzle Fighter's up drop)
+    kFeatureNotOnline = 2048,
 };
 
 // The category of a game's Advanced options: rare, narrow ones (a fix for one game's own board fault, say), set once on
@@ -116,6 +119,10 @@ struct Game {
     void (*beforeFrame)(Machine &machine) = nullptr; // with the players' input set, before the game runs a frame
     void (*frame)(Machine &machine) = nullptr;       // after every frame the game ran
     void (*state)(Archive &ar) = nullptr;            // the game sources' own state, for save states
+    // The graphics ROMs as loaded (RomSet::graphics, `size` bytes), once, after RegisterGame and before the first frame
+    // is drawn: for game sources that add tiles of their own where the board has none (the space before a set's
+    // graphics that start past 0, game.cfg's "@ADDRESS"). Written in place, never resized; the same on every machine
+    void (*graphics)(uint8_t *graphics, size_t size) = nullptr;
     // Work RAM that only the picture uses (inclusive ranges, FFxxxx, in order): values the game keeps for the video's registers,
     // which an option that shows the picture sooner changes (One frame less: each game's src/early_picture.cpp) and the
     // game never reads for its play. Port::StateHash leaves them out, so two machines
@@ -175,6 +182,14 @@ struct Game {
     // How many players an online match is for, as the host's features have it now (fight/tag.h sets it to three or four
     // for split-team versus). Not given: two.
     int (*matchPlayers)() = nullptr;
+    // A co-operative game online with more than two (a beat-'em-up's three or four): the most it seats, and how many the
+    // board seats as it is set now (its Board page's Players). The host's Online page then has Players in the match, two
+    // unless chosen, up to that; the port gives it matchPlayers, matchOwner and hostsWidescreen.
+    int coopMost = 0;
+    int (*coopPlayers)() = nullptr;
+    // A match of more than two is played in the host's widescreen, whoever comes (a co-operative game's); not given, in
+    // 4:3, as it is welcomed before every machine has said whether it has widescreen on.
+    bool hostsWidescreen = false;
     int onlineBottomInset = 0; // board pixels occupied by native gauges under online notices
     // Owner of the indicated team and fighter (0-based). A local pair can sit together on a split team.
     int (*matchOwner)(int side, int pick) = nullptr;

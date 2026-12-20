@@ -15,8 +15,10 @@ mode, online play with rollback, widescreen and new modes.
 
 **No game files are included.** You need your own copy of each game: its arcade ROM set (a CPS-2 game's with its key
 file). Only the versions named below work for each game, and this project cannot help you get one.
-[`dat/cps2recomp.dat`](dat/cps2recomp.dat) lists every set and the files each game reads, with their sizes and checksums,
-for a ROM manager (clrmamepro, ROMVault) to check your sets or rebuild them.
+[`dat/cps2recomp.dat`](dat/cps2recomp.dat) (also included in every release download) lists every set and the files each
+game reads, with their sizes and checksums: use a ROM manager (**clrmamepro**, **ROMVault**) to check your sets or
+rebuild them from what you have. See [MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html)
+for how split, merged and non-merged sets work and why files may be missing.
 
 ![The model viewer: Psylocke at 1.5x, going through her animations](docs/screenshots/msh/model-viewer-psylocke.gif)
 
@@ -31,13 +33,13 @@ for a ROM manager (clrmamepro, ROMVault) to check your sets or rebuild them.
 | Game | ROM set | Notes |
 | --- | --- | --- |
 | [**Super Street Fighter II**](games/ssf2/README.md) (1993) | `ssf2` (World 931005) | The New Challengers: the first on the CPS-2, with bonus stages |
-| [**Super Street Fighter II Turbo**](games/ssf2t/README.md) (1994) | `ssf2xjr1` (Japan 940223), [`ssf2tur1`](games/ssf2tur1/README.md) (USA 940223) | The tournament revision; Akuma and the old characters without codes; and [Super Street Fighter II EX](games/ssf2t/README.md#super-street-fighter-ii-ex), with the bonus stages |
+| [**Super Street Fighter II Turbo**](games/ssf2t/README.md) (1994) | `ssf2xjr1` (Japan 940223), [`ssf2tur1`](games/ssf2tur1/README.md) (USA 940223) | The tournament revision; Akuma and the old characters without codes; and [Super Street Fighter II EX](games/ssf2t/README.md#super-street-fighter-ii-ex), with the bonus stages, and [Ultra Street Fighter II](games/ssf2t/README.md#ultra-street-fighter-ii), with Evil Ryu and Violent Ken |
 | [**Hyper Street Fighter II**](games/hsf2/README.md) (2004) | `hsf2` (USA 040202) | Every character in each game of the series' version, against each other; Akuma without a code |
 | [**Street Fighter Alpha**](games/sfa/README.md) (1995) | `sfa` (Europe 950727) | [Alpha EX](games/sfa/README.md#street-fighter-alpha-ex) too, with its console mode and Akuma, Dan and M. Bison to choose |
 | [**Street Fighter Alpha 2**](games/sfa2/README.md) (1996) | `sfa2u` (USA 960430) | Team battle and Marvel-style tag (2 vs 2 for four players) |
 | [**Street Fighter Zero 2**](games/sfz2j/README.md) (1996) | `sfz2j` (Japan 960430) | Alpha 2's Japanese version; in English too, with Evil Ryu, with the [English Restoration](games/sfz2j/README.md#in-english) patch |
 | [**Street Fighter Zero 2 Alpha**](games/sfz2al/README.md) (1996) | `sfz2al` (Asia 960826), [`sfz2alj`](games/sfz2alj/README.md) (Japan 960805) | Alpha 2's later revision, with the EX characters; the Japanese script in English too, with the [English Restoration](games/sfz2al/README.md#in-english) patch; and [Alpha 2 Gold](games/sfz2al/README.md#street-fighter-alpha-2-gold) and [Alpha 2 EX](games/sfz2al/README.md#street-fighter-alpha-2-ex), with Cammy |
-| [**Street Fighter Alpha 3**](games/sfa3/README.md) (1998) | `sfa3u` (USA 980904), [`sfz3jr1`](games/sfz3jr1/README.md) (Japan 980727) | Team battle and tag; Balrog, Juni and Juli without codes; [Alpha 3 MAX](games/sfa3/README.md#street-fighter-alpha-3-max)'s ten more fighters |
+| [**Street Fighter Alpha 3**](games/sfa3/README.md) (1998) | `sfa3u` (USA 980904), [`sfz3jr1`](games/sfz3jr1/README.md) (Japan 980727) | Team battle and tag; Balrog, Juni and Juli without codes; [Alpha 3 MAX](games/sfa3/README.md#street-fighter-alpha-3-max)'s ten more fighters, and Upper's six |
 | [**Super Gem Fighter Mini Mix**](games/pocket_fighter/README.md) (1997) | `sgemf` (USA 970904) | |
 | [**X-Men: Children of the Atom**](games/xmcota/README.md) (1994) | `xmcota` (Euro 950331) | Juggernaut, Magneto and Akuma without codes |
 | [**Marvel Super Heroes**](games/msh/README.md) (1995) | `msh` (Europe 951024) | Dr. Doom and Thanos without codes |
@@ -51,7 +53,7 @@ for a ROM manager (clrmamepro, ROMVault) to check your sets or rebuild them.
 | [**Darkstalkers: The Night Warriors**](games/dstlk/README.md) (1994) | `dstlk` (Europe 940705) | Huitzil and Pyron at a switch |
 | [**Vampire: The Night Warriors**](games/vampj/README.md) (1994) | `vampj` (Japan 940705) | Darkstalkers' Japanese version; in English too, with the [English Restoration](games/vampj/README.md#in-english) patch, and the [EX](games/vampj/README.md#darkstalkers-ex) patch: Huitzil and Pyron to play, a console mode |
 | [**Night Warriors: Darkstalkers' Revenge**](games/nwarr/README.md) (1995) | `nwarr` (Europe 950316) | Huitzil and Pyron at a switch |
-| [**Vampire Hunter: Darkstalkers' Revenge**](games/vhuntj/README.md) (1995) | `vhuntj` (Japan 950316) | Night Warriors' Japanese version; in English too, with the [English Restoration](games/vhuntj/README.md#in-english) patch |
+| [**Vampire Hunter: Darkstalkers' Revenge**](games/vhuntj/README.md) (1995) | `vhuntj` (Japan 950316) | Night Warriors' Japanese version; in English too, with the [English Restoration](games/vhuntj/README.md#in-english) patch, and the [EX](games/vhuntj/README.md#night-warriors-ex) patch |
 | [**Cyberbots: Fullmetal Madness**](games/cybots/README.md) (1995) | `cybots` (Europe 950424) | Giant robots on four buttons; Super-8, Gaits, Warlock and Killer Bee at a switch |
 | [**Cyberbots (Japan)**](games/cybotsj/README.md) (1995) | `cybotsj` (Japan 950420) | Cyberbots' Japanese version; its story in English with the [English Restoration](games/cybotsj/README.md#in-english) patch, and the [EX](games/cybotsj/README.md#cyberbots-ex) patch: four more pilots, a console mode |
 | [**Vampire Savior**](games/vampire_savior/README.md) (1997) | `vsavj` (Japan 970519), [`vsavu`](games/vsavu/README.md) (USA 970519) | Tag team battle; in English too, with the [English Restoration](games/vampire_savior/README.md#in-english) patch, and with Donovan, Huitzil, Pyron and Dee in [Vampire Savior Arrange](games/vampire_savior/README.md#vampire-savior-arrange) |
@@ -69,11 +71,15 @@ for a ROM manager (clrmamepro, ROMVault) to check your sets or rebuild them.
 | [**Ghouls'n Ghosts**](games/ghouls/README.md) (1988, CPS-1) | `ghouls` (World), [`daimakair`](games/daimakair/README.md) (Japan, resale) | Platform game; classic CPS-1 with YM2151 and OKI sound |
 | [**Cadillacs and Dinosaurs**](games/dino/README.md) (1993, CPS-1) | `dino` (World 930201), [`dinoj`](games/dinoj/README.md) (Japan 930201) | Beat-'em-up: three players, a stage to start at, score attack |
 | [**The Punisher**](games/punisher/README.md) (1993, CPS-1) | `punisheru` (USA 930422), [`punisherj`](games/punisherj/README.md) (Japan 930422) | Beat-'em-up: two players, a stage to start at, score attack |
+| [**Warriors of Fate**](games/wof/README.md) (1992, CPS-1) | `wof` (World 921031) | Beat-'em-up: three players (four with the port's own fourth), widescreen, a round to start at, score attack, stage viewer |
 | [**Final Fight**](games/ffight/README.md) (1989, CPS-1) | `ffight` (World, set 1) | Beat-'em-up: two players, a stage to start at, score attack, stage viewer |
+| [**Final Fight Anniversary Edition**](games/ffightae/README.md) (2022, by [Arcade Atavism](https://www.patreon.com/arcade_atavism)) | `ffightae_cps2`, made from your `ffight` and `sfa3` by [its installer](https://github.com/originalgrego/FinalFightAE-CPS2-Installer) | Arcade Atavism's CPS-2 remake of Final Fight: three players, QSound, a stage to start at, score attack, stage viewer |
 | [**Captain Commando**](games/captcomm/README.md) (1991, CPS-1) | `captcomm` (World 911202) | Beat-'em-up: four players, widescreen, a stage to start at, score attack, stage viewer |
+| [**The King of Dragons**](games/kod/README.md) (1991, CPS-1, early) | `kod` (World 910805) | Fantasy beat-'em-up: three players, or four with the port's own, five characters who level up, a stage to start at, score attack, stage viewer |
 | [**Saturday Night Slam Masters**](games/slammast/README.md) (1993, CPS-1, early) | `slammastu` (USA 930713) | Wrestling: up to four players, free play, cheats |
 | [**Muscle Bomber Duo**](games/mbombrd/README.md) (1993, CPS-1, early) | `mbombrd` (World 931206) | Wrestling, two against two: up to four players, free play, cheats |
 | [**Ring of Destruction**](games/ringdest/README.md) (1994, CPS-2, early) | `ringdest` (Europe 940902) | Fighting: free play, cheats |
+| [**Capcom Sports Club**](games/csclub/README.md) (1997, CPS-2, early) | `csclub` (Europe 971017) | Soccer, basketball and tennis, or one alone (Kick Stars, Smash Stars, Dunk Stars); soccer co-op and golden goal, extra and secret teams; widescreen, cheats |
 | [**Giga Wing**](games/gigawing/README.md) (1999) | `gigawing` (USA 990222) | Shoot-'em-up: training mode, true hit boxes, score attack, caravan, boss rush |
 | [**Mars Matrix**](games/mmatrix/README.md) (2000) | `mmatrix` (USA 000412) | Takumi's vertical shoot-'em-up: training mode, true hit boxes, score attack, caravan, boss rush |
 | [**Progear**](games/progear/README.md) (2001) | `progearu` (USA 010117) | Cave's horizontal shoot-'em-up: training mode, true hit boxes, score attack, caravan, boss rush |
@@ -110,6 +116,13 @@ chute each" or "Four, one chute" in the Board page's **Players** setting: the fo
 own cursor and box at the character select, the team attack with any of the others, and enemies as for three.
 [More on the game's page](games/dino/README.md#four-players).
 
+## Four players in Warriors of Fate
+
+Warriors of Fate is a three-player game; the port adds a fourth player of its own. Choose "Four, a chute each" or
+"Four, one chute" in the Board page's **Players** setting: four panels along the top, the fourth's own "4P" cursor at
+the select, its column in the round's tally, a seat at the eating contest, and enemies as for three.
+[More on the game's page](games/wof/README.md#four-players).
+
 ## Training mode
 
 Every fighting game has a full training mode, from the in-game menu (not yet the two classic Street Fighter II games):
@@ -131,6 +144,7 @@ stop, a frame on or back, rewind, fast forward, slow motion, the round before or
 The mouse works it too: click the buttons, or drag along the timeline.
 **Take over either player** from any frame and play on against what the other did, and reset to that point as
 often as you like.
+An online first-to set is kept whole, as one replay, with the set's score along the top as it stood at each moment.
 The launcher's **Tools** tab lists them too: **Export** makes one into an MP4 video of the game alone, with none of the
 replay's controls or readouts in it.
 
@@ -143,6 +157,8 @@ Linux, the Steam Deck and Windows can play each other.
   someone joins), and give the other player its **code**: they type it on the launcher's **Online** page. If you've
   set your name, the match is also listed in the **lobby**, where anyone can pick it from **Online matches**. Nothing
   needs setting up on either router.
+- **On the same network** (LAN), no internet needed: a match hosted there shows under **On this network** on the other
+  machines' Online page, to join with one press. Its host's game shows its address, which the join box takes too.
 - The **waiting room** lists the players whose Online page is open: **Invite** one to a match in any game, and they
   **Accept** from their launcher.
 - Both players need the same version of CPS-2 Recomp (the launcher shows yours at the top); a match on another
@@ -151,7 +167,9 @@ Linux, the Steam Deck and Windows can play each other.
 - Each player presses Start to come in, as at the arcade. The match uses the host's board settings (difficulty,
   timer, rounds); cheats are off.
 - **Four players**: in the tag-team games, with Tag team at 2 vs 2 on the host, a match is four people, each on their
-  own machine or two at a machine (**People at this machine** on the Online page), all joining with the one code.
+  own machine or two at a machine (**People at this machine** on the Online page), all joining with the one code. The
+  beat-'em-ups with three or four players play online with all of them too (**Players in the match**, on the host's
+  Online page) ([more](docs/ONLINE.md)).
 - **Ball battle and tag team online**: in two-person matches, the host starts either from its page in the in-game menu
   (Esc), at once for both, with the host's options. The other player changes their own fighter from their menu (the
   game pauses for both meanwhile), and the mode starts again with it.
@@ -180,7 +198,9 @@ Linux, the Steam Deck and Windows can play each other.
 
 - **A PC that only plays**: the launcher can open with the computer, full screen, straight into a game, and restart or
   shut the computer down from the game's menu, so a stick is all it needs (the launcher's Start up card).
-- **Widescreen** in the fighting games: 16:9, with more of the stage on each side ([more](docs/PICTURE.md#widescreen)).
+  Each game also starts by itself from a command or a frontend ([more](docs/CABINET.md)).
+- **Widescreen** in the fighting games, Warriors of Fate and Captain Commando: 16:9, with more of the stage on each
+  side ([more](docs/PICTURE.md#widescreen)).
 - **Other games' stages**: Vampire Savior Definitive, the other Vampire Savior games, the Alpha games and the Street
   Fighter II games can fight on every other fighting game's stages in the collection, as those games show them, their
   music too, the classic CPS-1 Street Fighter IIs' among them. Each needs that game's ROM set.
@@ -214,7 +234,7 @@ Linux, the Steam Deck and Windows can play each other.
   own 224 lines and exact 59.637 Hz, synced to it with a frame delay. On Windows the mode is made as the game starts
   with Switchres, as GroovyMAME does: CRT Emudriver is all it needs, no modes to install.
 - **Controls**: keyboard, gamepad or arcade stick, every button changeable per player and per game, also from the in-game menu: press each direction and button as the panel shown asks (handy for a stick with no labels).
-- **An in-game menu**: save states, reset and quit always in its top row, every option under the same tabs in every
+- **An in-game menu**: save states (on a gamepad button too, each slot saying what it holds), reset and quit always in its top row, every option under the same tabs in every
   game (Game, Display, Sound, Online, Training, Modes, Stage, Cheats, Capture), rewind and a practice point, speed and
   pause, frame advance; for a keyboard, a gamepad (LB/RB change tab, X puts an option back) or the mouse. On an arcade
   monitor it is drawn at the board's own resolution, sharp on a 15 kHz CRT.
@@ -275,15 +295,17 @@ place. Back, or the screen's **Menu**, opens the in-game menu.
 ## What you need
 
 - The ROM set of each game you want, as named in the table above: a .zip, .7z or .rar (with its parent set's beside it if your
-  collection keeps the shared files there) or a folder of its files. The launcher checks every file and says which
-  is missing or different. **Other regions** of the same release work too for many games, played as the board plays in
+  collection keeps the shared files there) or a folder of its files. The launcher checks every file and says why a
+  set won't do: a split set without its parent's zip, an old set without its `.key` file, another revision, a hack or
+  another game's set. A current MAME set, non-merged, is the surest. A set whose program is right
+  but has another dump of a graphics or samples file still plays, with a warning. **Other regions** of the same release work too for many games, played as the board plays in
   that region, and so do strygo's patches from [arcadepatches.com](https://arcadepatches.com/): **[every region and patch
   supported](docs/VERSIONS.md)**. Other revisions don't work: each port is made from one version's program.
   Vampire Savior Definitive needs both `vsavj` and `vsav2`, and shows the first
   Darkstalkers', Night Warriors', Alpha's, Alpha 2's, Alpha 3's, Super Turbo's, Super Gem Fighter's, Cyberbots' and five Marvel
   games' stages with `dstlk`, `nwarr`, `sfa`, `sfa2u`, `sfa3u`, `ssf2xjr1`, `msh`, `xmvsf`, `mshvsf`, `mvsc`, `xmcota`,
   `sgemf` and `cybots` too.
-- macOS 13 or later (Apple silicon or Intel), Linux x86_64 or ARM64 (SteamOS included), Windows 10 or 11, 64-bit, or
+- macOS 10.15 Catalina or later (Apple silicon or Intel), Linux x86_64 or ARM64 (SteamOS included), Windows 10 or 11, 64-bit, or
   Android 9 or later on 64-bit ARM, with Vulkan.
 - A gamepad or stick is recommended (six buttons for the fighting games, four for Cyberbots).
 
@@ -338,10 +360,10 @@ The repository holds no game data and nothing derived from it.
 
 This project is not affiliated with, endorsed by, or sponsored by Capcom or Marvel. *Street Fighter*, *Super Puzzle
 Fighter*, *Super Gem Fighter*, *Pocket Fighter*, *Vampire Savior*, *Vampire Hunter*, *Night Warriors*, *Darkstalkers*, *Mega Man*,
-*Ghouls'n Ghosts*, *Strider*, *Captain Commando*, *Cyberbots*, *Giga Wing*, *Mars Matrix*, *Progear*, *Dimahoo*, *1941: Counter Attack*, *19XX: The War Against Destiny* and *1944: The Loop Master* are trademarks of Capcom Co., Ltd.; *X-Men*, *Marvel Super Heroes*,
-*The Punisher* and their characters are trademarks of Marvel Characters, Inc.; *Alien vs. Predator* and *Cadillacs and Dinosaurs* are
-trademarks of their owners; "CPS-1", "CPS-2" and "QSound" are names and trademarks of their owners, used here only to
-say what the programs work with.
+*Ghouls'n Ghosts*, *Strider*, *Captain Commando*, *The King of Dragons*, *Cyberbots*, *Giga Wing*, *Mars Matrix*, *Progear*, *Dimahoo*, *1941: Counter Attack*, *19XX: The War Against Destiny* and *1944: The Loop Master* are trademarks of Capcom Co., Ltd.; *X-Men*, *Marvel Super Heroes*,
+*The Punisher* and their characters are trademarks of Marvel Characters, Inc.; *Alien vs. Predator*, *Cadillacs and Dinosaurs* and
+*Warriors of Fate* are trademarks of their owners; "CPS-1", "CPS-2" and "QSound" are names and trademarks of their
+owners, used here only to say what the programs work with.
 
 ## Trimui Brick (NextUI)
 

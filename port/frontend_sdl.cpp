@@ -8,10 +8,12 @@
 #include "../recomp-common/icon.h"
 #include "../recomp-common/arcade_screen.h"
 #include "../recomp-common/borderless.h"
+#include "../recomp-common/idle_cursor.h"
 #include "../recomp-common/button_panel.h"
 #include "../recomp-common/crt_picture.h"
 #include "../recomp-common/settings.h"
 #include "bindings.h"
+#include "controls.h"
 #include "gamepad_slots.h"
 #include "keyboard_input.h"
 #include "online_pad_queue.h"
@@ -62,7 +64,8 @@ namespace {
     static_assert(kBoundActions[0].bit == kUp && kBoundActions[1].bit == kDown && kBoundActions[2].bit == kLeft &&
                   kBoundActions[3].bit == kRight && kBoundActions[4].bit == kPunch1 && kBoundActions[9].bit == kKick3 &&
                   kBoundActions[10].bit == kStart && kBoundActions[11].bit == kCoin &&
-                  kBoundActions[12].bit == (kPunch1 | kPunch2 | kPunch3) && kBoundActions[13].bit == (kKick1 | kKick2 | kKick3));
+                  kBoundActions[12].bit == (kPunch1 | kPunch2 | kPunch3) && kBoundActions[13].bit == (kKick1 | kKick2 | kKick3) &&
+                  kBoundActions[kFirstState].bit == 0 && kBoundActions[kQuitBound].bit == 0 && kQuitBound == kBoundActionCount - 1);
 
     SocdCleaner socdCleaners[Machine::kMaxPlayers]; // (each player's own: port/socd.h)
 
@@ -236,24 +239,34 @@ namespace {
 
 // The Display page's Side art, a picture's time while it is on (side_art.h): its pictures loaded (never made here: only
 // the launcher's Tools > Make side art makes them, so a game never makes art as it plays; a notice says so while they are
-// not made), and chosen as the page says (Follow the fighters: each player's fighter's portrait while they fight)
+// not made), and chosen as the page says (Follow the fighters: each player's fighter's portrait while they fight; Cover:
+// the game's covers, which the launcher downloads; a notice says so where there is none)
 void Port::SideArtFrame() {
-#if defined(GAME_SIDE_ART_LINES) && !defined(__ANDROID__)
-    static const SideArtPlan plan = ReadSideArtPlan(GAME_SIDE_ART_LINES);
-    if (!sideArt.Any() && !sideArtTried) {
+#ifndef __ANDROID__
+    static const SideArtPlan plan = ReadSideArtPlan(SideArtLines());
+    // (the Side art picture row's choices, RegisterPortFeatures: 0 the game's order, then Follow the fighters where the
+    // game has it, then the pictures by name, and last Cover and Two covers, all there is in a game with no pictures)
+    static const std::vector<std::string> names = SideArtNames(plan);
+    static const bool follows = TheGame().fighterName && std::any_of(plan.moments.begin(), plan.moments.end(), [](const SideArtMoment &m) { return m.Fighter(); });
+    const int choice = FeatureValue("side_art_picture");
+    const int covers = static_cast<int>(names.size()) + (plan.moments.empty() ? 0 : follows ? 2 : 1); // (Cover's number)
+    const int cover = std::clamp(choice - covers + 1, 0, 2); // (1 Cover, 2 Two covers)
+    if (!sideArtTried) {
         sideArtTried = true;
         // (pictures made before, for an older list, are shown until the launcher makes them again)
-        if (!SideArtMade(SideArtFolder(), plan)) {
+        if (!cover && !SideArtMade(SideArtFolder(), plan)) {
             shotSaid = "SIDE ART: MAKE IT ON THE LAUNCHER, TOOLS > MAKE SIDE ART";
             shotTicks = kSpeedTicks;
         }
         sideArt.Load(SideArtFolder());
     }
-    // (the Side art picture row's choices, runtime/game.h's features: 0 the game's order, then Follow the fighters
-    // where the game has it, then the pictures by name)
-    static const std::vector<std::string> names = SideArtNames(plan);
-    static const bool follows = TheGame().fighterName && std::any_of(plan.moments.begin(), plan.moments.end(), [](const SideArtMoment &m) { return m.Fighter(); });
-    const int choice = FeatureValue("side_art_picture");
+    if (!cover) {
+        sideArtNoCover = false;
+    } else if (!sideArt.HasCover() && !sideArtNoCover) {
+        sideArtNoCover = true; // (said once each time it is chosen)
+        shotSaid = "NO COVER FOR THIS GAME: SEE THE LAUNCHER, TOOLS > COVERS";
+        shotTicks = kSpeedTicks;
+    }
     int pick = -1;
     std::string left, right;
     if (follows && choice == 1) {
@@ -267,7 +280,7 @@ void Port::SideArtFrame() {
             }
         }
     }
-    sideArt.Choose(SideArtNow() == SideArtMode::Split, FeatureValue("side_art_size") == 1, pick, left, right);
+    sideArt.Choose(SideArtNow() == SideArtMode::Split, FeatureValue("side_art_size") == 1, pick, left, right, cover);
 #endif
 }
 
@@ -300,6 +313,9 @@ int RunWindowed(Port &port) {
     if (!port.opt.settingsPath.empty()) {
         g_bindings = LoadBindings(port.opt.settingsPath, Table());
     }
+    // (the menu's Controls tab changes these bindings, the ones played with, and writes them to settings.ini)
+    static Controls controls(g_bindings, Table(), port.opt.settingsPath);
+    port.menu.controls = &controls;
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return 1;
@@ -479,6 +495,35 @@ int RunWindowed(Port &port) {
         }
     };
     sayPresenter();
+    // The preset drawing now's own settings (the menu's Shader settings page, recomp-common/shader_params.h): the player's
+    // kept for it in settings.ini set in the shader, and the menu given them (none, with no shader)
+    auto applyShaderSettings = [&]() {
+        port.menu.shaderParameters.clear();
+        port.menu.shaderValues.clear();
+        port.menu.shaderKey.clear();
+        port.menu.shaderSet = nullptr;
+        if (presenter.Shaded()) {
+            port.menu.shaderParameters = presenter.Shader()->Parameters();
+            port.menu.shaderKey = port.ShaderKey();
+            recomp::Ini settings(port.opt.settingsPath);
+            if (!port.opt.settingsPath.empty()) {
+                settings.load();
+            }
+            port.menu.shaderValues = recomp::shaders::Values(settings, port.menu.shaderKey, port.menu.shaderParameters);
+            for (size_t i = 0; i < port.menu.shaderParameters.size(); i++) {
+                if (port.menu.shaderValues[i] != port.menu.shaderParameters[i].initial) {
+                    presenter.Shader()->SetParameter(port.menu.shaderParameters[i].name, port.menu.shaderValues[i]);
+                }
+            }
+            port.menu.shaderSet = [&presenter](const std::string &name, float value) {
+                if (presenter.Shaded()) {
+                    presenter.Shader()->SetParameter(name, value);
+                }
+            };
+        }
+        port.menu.ShaderChanged();
+    };
+    applyShaderSettings();
     // The Display page's Shader changed in the menu: another preset in the same window, or the window made again
     // for or without OpenGL, where it is and as large
     auto followShader = [&]() {
@@ -499,6 +544,7 @@ int RunWindowed(Port &port) {
             if (presenter.SetPreset(next, shaderError)) {
                 preset = next;
                 sayPresenter();
+                applyShaderSettings();
             } else {
                 fprintf(stderr, "shader %s: %s; the one before is kept\n", next.c_str(), shaderError.c_str());
             }
@@ -524,6 +570,7 @@ int RunWindowed(Port &port) {
             return;
         }
         sayPresenter();
+        applyShaderSettings();
     };
 
     // Sound: how much is kept waiting to be played (seconds), and how much is too much. The device is asked
@@ -585,6 +632,7 @@ int RunWindowed(Port &port) {
     // (the menu's picture's size where it is drawn on the screen's own pixels: Port::MenuPicture; 0: as usual)
     int menuWantWidth = 0, menuWantHeight = 0;
     bool menuDirty = false;
+    bool bindSettle = false; // (a key or button the Controls tab took: the menu's presses none till all are let go)
     uint16_t previousPad = 0, heldAtClose = 0;
     recomp::MenuRepeat menuRepeat; // (the arrows held go on through the rows and the choices)
     int triggerHeld = 0;
@@ -652,14 +700,39 @@ int RunWindowed(Port &port) {
             keysAfterChat = true;
         }
     };
-    auto quickState = [&](bool save) {
+    // (one of Save state, Load state, the slot before and after, as F5, F9, F6 and F7 or the player's own keys and buttons
+    // ask: kStateSave and the rest. A word of it on the screen, and of the slot changed to what it holds)
+    auto stateKey = [&](unsigned press) {
         if (port.net) {
             return; // (online: no save states)
         }
+        auto say = [&](const std::string &words) {
+            port.shotSaid = words;
+            port.shotTicks = Port::kSpeedTicks;
+        };
         std::string error;
-        const std::string path = port.StatePath(port.menu.Slot());
-        if (!(save ? port.SaveState(path, error) : port.LoadState(path, error))) {
-            fprintf(stderr, "state %d: %s\n", port.menu.Slot(), error.c_str());
+        const int slot = port.menu.Slot();
+        const std::string path = port.StatePath(slot);
+        if (press & recomp::kStateSave) {
+            const bool saved = port.SaveState(path, error);
+            port.menu.ForgetSlots();
+            if (!saved) {
+                fprintf(stderr, "state %d: %s\n", slot, error.c_str());
+            }
+            say(saved ? "STATE SAVED  SLOT " + std::to_string(slot) : "STATE NOT SAVED");
+        } else if (press & recomp::kStateLoad) {
+            const bool loaded = port.LoadState(path, error);
+            if (!loaded) {
+                fprintf(stderr, "state %d: %s\n", slot, error.c_str());
+            }
+            say(loaded ? "STATE LOADED  SLOT " + std::to_string(slot) : "NO STATE IN SLOT " + std::to_string(slot));
+        } else if (press & (recomp::kStateSlotPrev | recomp::kStateSlotNext)) {
+            port.menu.SetSlot(slot + (press & recomp::kStateSlotNext ? 1 : -1));
+            std::string line = port.menu.SlotLine(port.menu.Slot());
+            for (char &c : line) {
+                c = static_cast<char>(toupper(static_cast<unsigned char>(c))); // (the notices' writing has capitals alone)
+            }
+            say(line);
         }
     };
     // A Multi game run (the launcher's Multi game page): N or a gamepad's left shoulder for the next game, F or
@@ -667,6 +740,8 @@ int RunWindowed(Port &port) {
     const bool multi = !MultiGame().empty();
     // (a touch screen's controls: touch.h)
     TouchControls touch;
+    // The mouse pointer hidden while it is still (recomp-common's idle_cursor.h), and kept while something takes the mouse
+    recomp::sdl::IdleMouse idleMouse;
     std::vector<uint32_t> touchPicture;
     // (online in the window look: the menu over the game, which goes on, drawn at the screen's size on the overlay)
     std::vector<uint32_t> onlineMenuPicture, onlineMenuWhite;
@@ -698,12 +773,26 @@ int RunWindowed(Port &port) {
     bool again = false, settles = false; // (the last frame to be run again with what came just after its press: early_frame.h; and for the last time)
     uint64_t earlyFrames = 0; // (how many frames a press started early: the log, as the game ends)
     bool running = true;
+    recomp::QuitPress quitPress; // (Quit to launcher's key or button: the Controllers page's, nothing until chosen)
+    recomp::StatePresses statePresses; // (Save state, Load state, the slot before and after: likewise)
     // The CRT picture (the menu's command: recomp-common's crt_picture.h): a test grid in place of the game, which
     // doesn't run meanwhile; the player's presses its own
     recomp::sdl::CrtPictureAdjust crtPicture;
     // The menu's Set up buttons (recomp-common's button_panel.h): over the menu, which stays open, every key and gamepad
     // event its until it closes; what it sets goes into the bindings at once and into settings.ini
     recomp::sdl::ButtonSetup buttonSetup;
+    // (online, in place of the match's menu while it is open: the game goes on under it)
+    port.onlinePanel = [&](uint32_t *pixels, int w, int h) {
+        if (!buttonSetup.IsOpen()) {
+            return false;
+        }
+        buttonSetup.Draw(pixels, w, h, SDL_GetTicks(), port.menu.Compact());
+        return true;
+    };
+    struct PanelGone { // (it draws what is this function's own: gone with it)
+        Port &port;
+        ~PanelGone() { port.onlinePanel = [](uint32_t *, int, int) { return false; }; }
+    } panelGone{port};
     auto buttonSetupEvent = [&](const SDL_Event &ev) {
         switch (ev.type) {
         case SDL_EVENT_KEY_DOWN: case SDL_EVENT_KEY_UP: case SDL_EVENT_TEXT_INPUT:
@@ -787,11 +876,13 @@ int RunWindowed(Port &port) {
     while (running && !port.quit && (port.opt.frames == 0 || port.frame < port.opt.frames)) {
         SDL_Event ev;
         const bool menuWasOpen = port.menu.IsOpen() || port.leaving;
+        idleMouse.Frame(menuWasOpen || crtPicture.IsOpen() || buttonSetup.IsOpen());
         syncGamepads();
         if (port.typing && (!port.net || port.connecting)) {
             chatOpen(false); // (the match over, or waited for again)
         }
         while (SDL_PollEvent(&ev)) {
+            idleMouse.Event(ev);
             if ((ev.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || ev.type == SDL_EVENT_GAMEPAD_BUTTON_UP) &&
                 !controllers.Has(ev.gbutton.which)) {
                 continue;
@@ -835,6 +926,15 @@ int RunWindowed(Port &port) {
             }
             if ((ev.type == SDL_EVENT_KEY_DOWN && !ev.key.repeat) || ev.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN) {
                 port.LagPressed(ev.common.timestamp); // (the input lag readout: Port::Lag)
+            }
+            // The Controls tab listening for a key or button (port/controls.h): the event is its answer, nobody else's;
+            // the menu's own buttons held then do nothing till let go (bindSettle)
+            if (port.menu.BindListening()) {
+                if (port.menu.BindListen(ev)) {
+                    menuDirty = true;
+                    bindSettle = true;
+                    continue;
+                }
             }
             // Hotkeys (recomp-common/hotkey.h): while the menu asks for one (H or Y on an option's row), the key or button
             // pressed is the answer, any but those that play the game; in the game (not online: the match decides its
@@ -938,10 +1038,12 @@ int RunWindowed(Port &port) {
                 } else if (ev.key.scancode == SDL_SCANCODE_F5 || ev.key.scancode == SDL_SCANCODE_F9) {
                     // F5 keeps the game in the slot, F9 goes back to it; F6 / F7: the slot before, the next
                     if (!port.menu.IsOpen()) {
-                        quickState(ev.key.scancode == SDL_SCANCODE_F5);
+                        stateKey(ev.key.scancode == SDL_SCANCODE_F5 ? recomp::kStateSave : recomp::kStateLoad);
                     }
                 } else if (ev.key.scancode == SDL_SCANCODE_F6 || ev.key.scancode == SDL_SCANCODE_F7) {
-                    port.menu.SetSlot(port.menu.Slot() + (ev.key.scancode == SDL_SCANCODE_F7 ? 1 : -1));
+                    if (!port.menu.IsOpen()) { // (open, the menu's own rows change the slot)
+                        stateKey(ev.key.scancode == SDL_SCANCODE_F7 ? recomp::kStateSlotNext : recomp::kStateSlotPrev);
+                    }
                 } else if (!port.menu.IsOpen() && ev.key.scancode == SDL_SCANCODE_P && !ev.key.repeat) {
                     port.Key('p'); // stops the game, and starts it again
                 } else if (!port.menu.IsOpen() && ev.key.scancode == SDL_SCANCODE_O) {
@@ -1002,7 +1104,9 @@ int RunWindowed(Port &port) {
                 } else if (port.menu.IsOpen()) {
                     break;
                 } else if (ev.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_STICK) {
-                    if (port.net) {
+                    if (!RightStickShortcut()) {
+                        // (the player's choice: the click does nothing)
+                    } else if (port.net) {
                         chatOpen(!port.typing);
                     } else {
                         port.Key('p');
@@ -1191,6 +1295,17 @@ int RunWindowed(Port &port) {
             // Start and Select held together open and close the menu, whatever they are bound to (the second
             // of them to go down is not also a press in the menu; neither reaches the game until let go)
             // (the players' gamepads: those beyond them play nothing)
+            // Quit to launcher, a key or button of the Controllers page's: quits as the menu's Quit game does
+            if (quitPress.Step(!captured && !buttonSetup.IsOpen() &&
+                               recomp::QuitHeld(g_bindings, Table().table, keys, keyCount, playerPads))) {
+                port.KeepPicture(); // (the launcher's tile of the game: its last picture)
+                port.quit = true;
+            }
+            // (Save state, Load state, the slot before and after: alone, not online nor with the menu or its button setup open)
+            if (const unsigned statePress = statePresses.Step(g_bindings, Table().table, keys, keyCount, playerPads);
+                statePress && !captured && !buttonSetup.IsOpen() && !port.menu.IsOpen()) {
+                stateKey(statePress);
+            }
             if (buttonSetup.IsOpen()) {
                 pressed = 0;
                 heldAtClose = previousPad; // (what it was set up with is not the game's until let go)
@@ -1211,6 +1326,12 @@ int RunWindowed(Port &port) {
             unsigned menuPressed = menuRepeat.Step(menuNow);
             if (menuChord.held || buttonSetup.IsOpen()) {
                 menuPressed = 0;
+            }
+            // (a key or button just bound, or the one that answered: not also a press of the menu's, till let go)
+            if (bindSettle || port.menu.BindListening()) {
+                bindSettle = bindSettle && menuNow != 0;
+                menuPressed = 0;
+                pressed = 0;
             }
             if (port.menu.IsOpen()) {
                 if (menuPressed) {
@@ -1423,8 +1544,11 @@ int RunWindowed(Port &port) {
                 const size_t count = static_cast<size_t>(ow) * oh;
                 onlineMenuPicture.assign(count, 0xFF000000u);
                 onlineMenuWhite.assign(count, 0xFFFFFFFFu);
-                port.menu.Draw(onlineMenuPicture.data(), ow, oh);
-                port.menu.Draw(onlineMenuWhite.data(), ow, oh);
+                for (std::vector<uint32_t> *under : {&onlineMenuPicture, &onlineMenuWhite}) {
+                    if (!port.onlinePanel(under->data(), ow, oh)) {
+                        port.menu.Draw(under->data(), ow, oh);
+                    }
+                }
                 for (size_t i = 0; i < count; i++) {
                     const uint32_t black = onlineMenuPicture[i], white = onlineMenuWhite[i];
                     const unsigned through = ((white >> 8) & 0xFF) - ((black >> 8) & 0xFF); // (how much of what is under shows)
@@ -1467,21 +1591,23 @@ int RunWindowed(Port &port) {
             }
             crtPicture.Start(Arcade().Geometry());
         }
-        // Set up buttons asked for in the menu: over it, the menu open beneath (the game stands still)
+        // Set up buttons asked for in the menu: over it, the menu open beneath (the game stands still; online it goes on)
         if (port.buttonSetupAsked) {
             port.buttonSetupAsked = false;
-            if (!port.net) {
-                if (!port.menu.IsOpen()) {
-                    port.menu.Open(true);
-                    menuBase.clear();
-                }
-                buttonSetup.Start(ButtonSetupSteps(), Players(), playerOf, [&](int player, bool gamepad, int action) {
+            if (!port.net && !port.menu.IsOpen()) {
+                port.menu.Open(true);
+                menuBase.clear();
+            }
+            if (!port.net || port.menu.OnlineOpen()) {
+                // (online: for those playing on this machine, whose controls are its first players')
+                const int players = port.net ? port.net->People(port.net->Local()) : Players();
+                buttonSetup.Start(ButtonSetupSteps(), players, playerOf, [&](int player, bool gamepad, int action) {
                     return gamepad ? recomp::sdl::PanelInput{g_bindings.pad[player][action].button, g_bindings.pad[player][action].axis, SDL_SCANCODE_UNKNOWN}
                                    : recomp::sdl::PanelInput{-1, -1, g_bindings.key[player][action]};
                 });
             }
         }
-        if (buttonSetup.IsOpen() && (!port.menu.IsOpen() || port.net)) {
+        if (buttonSetup.IsOpen() && !(port.net ? port.menu.OnlineOpen() : port.menu.IsOpen())) {
             buttonSetup = recomp::sdl::ButtonSetup(); // (the menu gone from under it: a match begun, say)
         }
         if (again && (crtPicture.IsOpen() || port.menu.IsOpen())) {

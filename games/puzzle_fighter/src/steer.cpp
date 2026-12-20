@@ -351,7 +351,7 @@ namespace {
     // 01166C. A frame of the pair: it falls, rests, lands; and the player steers it.
     void SteerPair(M68K &c) {
         const uint32_t player = c.a[6];
-        if (FeatureOn("hard_drop")) {
+        if (HardDropOn()) {
             HardDrop(player);
         }
         bool steer = true; // (false once the pair has landed)
@@ -500,8 +500,9 @@ namespace {
 void RegisterSteer() {
     TheGame().features.push_back({"hard_drop", "Game", "Up drops the pair",
                                   "Pushing the stick up puts the pair you are steering straight down where it would come to rest, "
-                                  "and it lands at once. The computer does it too, where it would push the pair down.",
-                                  kFeatureEnhanced});
+                                  "and it lands at once. The computer does it too, where it would push the pair down. "
+                                  "Off in online play.",
+                                  kFeatureNotOnline});
     AddRewrite(At(0x0123BE), "TurnPicture", TurnPicture, kFreeD0 | kFreeD1 | kFreeA0 | kFreeFlags, 22);
     // (the last number is the time a call is charged: the average the check measured for the game's own code)
     constexpr uint32_t kScratch = kFreeD0 | kFreeD1 | kFreeD2 | kFreeD3 | kFreeD4 | kFreeD5 | kFreeD6 | kFreeD7 | kFreeA0 | kFreeA1 |

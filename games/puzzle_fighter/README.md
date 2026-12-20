@@ -52,8 +52,7 @@ the settings memory) is code written for this project, not an emulator
   every feature, and a Reset all options row.
 - **Rapid fire** (Game page): a button held down is pressed again and again, fifteen times a second, for the first
   button or for all of them; the first press is seen at once.
-- **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play, pushing up to
-  drop the pair and custom colours. Every other feature is a switch of its own
+- **Pure** plays exactly as the board does. **Enhanced** (the default) adds free play and custom colours. Every other feature is a switch of its own
   ([the full list](docs/FEATURES.md)).
 - **Straight to the title** (on the Game page): at a start or a reset, everything before the title (the
   board's memory test, the notices, the introduction and its demonstration match) runs unseen, in a second
@@ -69,7 +68,7 @@ the settings memory) is code written for this project, not an emulator
 - A search box on the launcher's Features page (Ctrl+F or Cmd+F) finds any feature by a word in its
   name, description or choices.
 - **The board's speed**: the processor runs as on the arcade board, so the game plays at the board's speed and
-  slows down where and as much as the board does; **Slowdown → None** (Game page) gives it every clock instead.
+  slows down where and as much as the board does; **Slowdown → None** (launcher, Game section) gives it every clock instead.
   [More →](../../docs/TIMING.md)
 - **A custom soundtrack**: your own music in place of the board's music, with the board's sound effects and voices:
   a folder of music plays as a playlist (in order or shuffled), or files named for the game's songs replace those
@@ -103,7 +102,7 @@ holds the aids below.
 | Start over | The round as it began (Backspace, or a gamepad's left shoulder) |
 | Stop, step, slow | Stop the game, go on one frame at a time, or play at a half, a quarter or an eighth of the speed (anywhere, not only in training) |
 
-Also: save states in nine slots, free play, pushing up to drop the pair at once, and a few cheats
+Also: save states in nine slots, free play, pushing up to drop the pair at once (off unless chosen, and never online), and a few cheats
 (either player cannot attack, player 1 wins quickly, the hidden challenger comes at the seventh
 stage). [docs/FEATURES.md](docs/FEATURES.md) has the whole list.
 

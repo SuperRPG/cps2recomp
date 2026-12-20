@@ -233,6 +233,13 @@ installed, and the patched set in `../cps2-roms` or `--roms FOLDER`) for the ROM
 has the set's name, its parent and its files' checksums, for only the lists the patch changes (the rest are the game's
 own), and who made it and where the patch is had (`mod_author`, `mod_url`). Nothing of the patch itself is here.
 
+A patch's kit makes only its latest release, and the page that offers it drops the one before. So a new release gets a
+new `<set>.cfg`, and the one it replaces stays, renamed `<set>-rcN.cfg` (the same `rom_set`): a set made before plays
+still, and one made with the new kit plays at once. The program takes the release whose program files are there
+(`LoadRomSet`, `SetsThere`: listed once, by the name of the one there); `patched_at` is all of theirs together. Game
+code for a release (a hook on code only it has) must do nothing on the others. `docs/VERSIONS.md` lists the older
+ones beside the latest; `dat/cps2recomp.dat` has the latest only.
+
 `patched_at` lists the translated instructions the patch changes. The translator (`tools/recomp.py --patches`) puts a
 check before each: with a patched set the interpreter does the block from there to its end, as `--cpu blocks` would, and
 with the game's own set nothing else is different, the blocks and so the interrupts' places included. Code a patch adds
@@ -278,10 +285,14 @@ The launcher lists it under the game as a mod with its own settings and saves, a
 tile as that version. Online and in match replays it is known by its set's name, and plays
 only with itself.
 
+A file that HBMAME's zip has packed into another one is listed with where it is there: `NAME:CRC/gfx.N=FILE=CRC` (the `N`th of
+the eight files woven into a `.gfx`, from 0) or `NAME:CRC/snd=FILE=CRC` (a `.snd`, its bytes swapped in pairs). The set then plays
+from either layout; `games/sfa3/patched/sfa3up.cfg` has both.
+
 ## A CPS-1 game
 
-The CPS-2 grew out of the CPS-1, and the toolkit runs CPS-1 games with QSound (the "CPS-1.5": Cadillacs and Dinosaurs
-and its kind) too. A game says so in its `game.cfg`:
+The CPS-2 grew out of the CPS-1, and the toolkit runs CPS-1 games with QSound (the "CPS-1.5": Cadillacs and Dinosaurs,
+Warriors of Fate and their kind) too. A game says so in its `game.cfg`:
 
 ```
 board = cps1

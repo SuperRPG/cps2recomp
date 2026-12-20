@@ -51,6 +51,10 @@ struct Board {
     // Pairs of files the program list starts with, each the even bytes then the odd ones of the same words (MAME's
     // ROM_LOAD16_BYTE: game.cfg's `board = cps1 pairs=N`); the rest of the list whole words as usual
     int programPairs = 0;
+    // (a CPS-2) the object registers (base, priority, offsets: 400000-40000B) at FFFFF0-FFFFFB too, as MAME's cps2
+    // maps them, for a program that writes them there (game.cfg's `board = cps2 output_mirror`: Final Fight AE).
+    // Capcom's own games write 400000, and work RAM there is theirs, so only a game that says so has it.
+    bool outputMirror = false;
     // The CPS-B-21's multiplier: the registers of its two factors, then of the product's low and high words (byte
     // offsets: `board = cps1-classic mult=06,04,02,00`; the defaults are the chip's as it comes)
     uint8_t multiply[4] = {0x00, 0x02, 0x04, 0x06};
@@ -138,6 +142,12 @@ struct RomSet {
     uint32_t key[2] = {};     // the board's 64-bit key
     uint32_t encryptedEnd = 0; // program below this address is enciphered
 
+    // The graphics and samples files read that are not the set's (another dump of them, or changed ones): found by their
+    // names, of the right size, with another checksum. The program, the sound program and the key are never read so.
+    std::vector<std::string> differing;
+    // ... and the samples' CRC when one of those differs (0: none does): online play needs the same on both sides
+    uint32_t differingSamples = 0;
+
     Board board;
     // (a CPS-1 with Kabuki: the sound program's first 0x8000 bytes as the Z80's opcode reads see them; soundProgram
     // has them as its other reads do. Empty: the program is not enciphered.)
@@ -158,6 +168,13 @@ struct RomFile {
     // bytes and second the odd (anywhere in the list: Board::programPairs is only for those it starts with); in the graphics, eight files that each give one byte of the 64-bit words. Empty: one
     // file, this one.
     std::vector<RomFile> parts;
+    // The larger file this one's bytes may come in instead, written after the checksum: "name:crc/gfx.N=FILE=CRC", place N
+    // (0-7) of eight graphics files woven together two bytes at a time, four to each half of it; or "name:crc/snd=FILE=CRC",
+    // samples with each pair of bytes the other way round. HBMAME's layout of strygo's CPS+ sets, whose kits also write
+    // the files apart (FBNeo's). `crc` is checked once it is taken out. packedCrc 0: none.
+    std::string packed;
+    uint32_t packedCrc = 0;
+    int packedPlace = -1; // (-1: the samples' kind)
     // (graphics) "@ADDRESS" written before a file: its group of files starts at that address of the graphics, the
     // gap before it left empty (19XX: four small ROMs at 0, four larger ones at 0x800000). 0: follows the one before.
     size_t at = 0;
@@ -198,7 +215,8 @@ RomList ParseRomList(const char *program, const char *graphics, const char *soun
 
 // Reads the set from `path`: a folder of its files, or a zip (<set>.zip; files not in it are looked for in
 // the parent's and the set's zips beside it, and a folder's files can be in such zips inside it). Files in
-// zips are found by checksum, whatever they are called. Nothing is written or changed. Where the set's own
+// zips are found by checksum, whatever they are called. A graphics or samples file not there by its checksum is taken by
+// its name if its size is right (RomSet::differing). Nothing is written or changed. Where the set's own
 // program is not there, each of its others' is tried (RomSet::set says which was read).
 // `wanted` is the set the player chose of those (its own or one of its others'), or "": the one `path` gives. Its
 // program is looked for in that set's folder beside `path` too; when it is nowhere, the set is read as without it.
@@ -210,8 +228,9 @@ bool LoadRomSet(const std::string &path, const RomList &list, RomSet &set, std::
 bool CheckRomSet(const std::string &path, const RomList &list, RomSet &set, std::string &error);
 // Which of the list's sets (its own first, then its others) LoadRomSet could read from `path` as `wanted`: those whose
 // program files and key are there, and the graphics where the sets' differ. The files they share are not looked at.
-// Found as CheckRomSet finds them, by the checksums the zips list.
-std::vector<std::string> SetsThere(const std::string &path, const RomList &list);
+// Found as CheckRomSet finds them, by the checksums the zips list. A set named twice (a patched set's releases: the
+// kits make one at a time) is listed once. `names`: each one's name as its config gives it ("": the game's own).
+std::vector<std::string> SetsThere(const std::string &path, const RomList &list, std::vector<std::string> *names = nullptr);
 // The same for a set named without its ending ("sfa2u" beside the game: sfa2u.zip, else sfa2u.7z, else sfa2u.rar). `error` is the
 // first one's when none could be read.
 bool LoadFromArchive(const std::string &name, const RomList &list, RomSet &set, std::string &error);

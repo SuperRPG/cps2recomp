@@ -188,6 +188,8 @@ struct Port {
     bool paused = false;
     int steps = 0;        // frames to go on by while stopped
     bool buttonSetupAsked = false; // (the menu's Set up buttons: frontend_sdl.cpp opens it over the menu, recomp-common's button_panel.h)
+    // (online: that panel drawn over the game in place of the match's menu, if it is open: frontend_sdl.cpp's)
+    std::function<bool(uint32_t *pixels, int w, int h)> onlinePanel = [](uint32_t *, int, int) { return false; };
     bool crtPictureAsked = false; // (the menu's CRT picture: frontend_sdl.cpp opens it, recomp-common's crt_picture.h)
     // In a Multi game run (runtime/game.h, MultiGame): held, the game runs kHurry frames a tick, unheard
     static constexpr int kHurry = 4;
@@ -212,7 +214,8 @@ struct Port {
     std::unique_ptr<ArtScan> artScan; // (--art-scan: looked at every few frames, in the frame hook)
     // ... and while it is on: its pictures, made only by the launcher, and the folder
     SideArt sideArt;
-    bool sideArtTried = false;
+    bool sideArtTried = false, sideArtNoCover = false; // (looked for; said that the game has no cover)
+    static const char *SideArtLines(); // (game.cfg's side_art lines; "": the game has no pictures, only its cover)
     std::string SideArtFolder() const; // (side-art/ beside the saves)
     std::string BezelFolder() const;   // (Your own bezel's, bezel.h: bezels/ beside settings.ini; "": no settings)
     void SideArtFrame();               // (a picture's time, with Side art on: loaded, chosen; frontend_sdl.cpp)
@@ -285,6 +288,8 @@ struct Port {
         StateRing ring;
         bool was = false;    // (rewinding the tick before)
         int ticks = 0;       // (how long it has been held, for the notice)
+        uint64_t countEnds = 0;  // (the countdown after rewind: when it ends, NowNs; none: 0)
+        uint64_t countFrame = 0; // (the game's frame it waits at: another one means it was taken somewhere)
     } rewind;
     bool rewindHeld = false; // (set by the window each tick; tests: 'w' switches it)
     // The ranking kept (runtime/score_table.h, game.cfg's score_table): scores.bin beside the EEPROM's file. Only in
@@ -298,6 +303,8 @@ struct Port {
     void SaveScores(bool atEnd);
     void ScoresPutOver(); // (after a state put back that the player chose: a save state, rewind, the practice point)
     bool RewindOn() const;
+    int RewindCountdownSeconds() const; // (the Game page's Countdown after rewind: 0, 1, 3 or 5)
+    int RewindCountdownLeft() const;    // (whole seconds left of it, rounded up; 0 when none)
     void RewindKeep(const uint16_t *pressed); // (each frame, before it runs)
     bool RewindTick();                        // (a tick while held: false if there was nothing to go back to)
     struct Practice {
@@ -405,6 +412,7 @@ struct Port {
     void MatchBegin(const std::vector<uint8_t> *from = nullptr); // (from: the state it begins with, online; else the game now)
     void MatchFrame(const uint16_t *pressed, bool fighting);     // (a frame of it: its controls, and the round's marks)
     bool MatchRanOut() const;
+    void MatchSetRestarted();
     void MatchEnd(bool keep = true);
     void MatchConfirmed(const ConfirmedFrame &f);
     void MatchBefore(uint16_t *pressed);
@@ -437,6 +445,9 @@ struct Port {
     std::string SoundtrackFolder() const;
     // The shader preset to draw with (shading.h): --shader's, or the Display page's Shader's; "" for none
     std::string ShaderPreset() const;
+    // What the preset's own settings (the menu's Shader settings page) are kept under in settings.ini: the built-in
+    // shader's name ("crt-lottes"), "own:" and the file's name for Your own, "file:" and the file's for --shader
+    std::string ShaderKey() const;
     void SoundtrackFollow(); // (each frame: the feature switched on or off in the menu)
     // One frame: input (window, movie or made up), the machine, the per-frame outputs
     void RunFrame();
@@ -527,6 +538,7 @@ struct Port {
     struct BoardFreePlay {
         bool put = false, test = false;
         int off = -1; // (the board's coin mode when free play was last off: -1, none seen)
+        uint64_t usedAt = 0; // (the machine's frame when the game was last seen to use its settings memory)
     } boardFreePlay;
     void SyncBoardFreePlay(bool start);
     // Esc's question answered yes: the match left, and the game with it unless it was hosted from the menu
@@ -703,6 +715,12 @@ std::filesystem::path LauncherFolder();
 void StartOnAndroid();
 #endif
 
+// Whether a click of a gamepad's right stick pauses the game, or opens the chat online (the Controllers page's
+// right_stick_click: 1, nothing); no gamepad is heard with Keyboard only
+inline bool RightStickShortcut() {
+    return !cps2recomp::FeatureOn("keyboard_only") && cps2recomp::FeatureValue("right_stick_click") == 0;
+}
+
 // The Display page's choices (the port's display_* and window_size features): how the picture is fitted to
 // the window, and how many times the board's lines the window opens
 Scaling DisplayScaling();
@@ -711,7 +729,7 @@ Shape DisplayShape();
 inline constexpr const char *kBesidePage = "Bezels and side art";
 Bezel DisplayBezel(); // (its Bezels: bezel.h)
 // Its Side art's choice (main.cpp): nothing beside the picture, the game's pictures (one each side, or one across
-// both: side_art.h), or the game itself blurred (backdrop.h), which a game with no pictures has too
+// both: side_art.h), or the game itself blurred (backdrop.h)
 enum class SideArtMode { Off, On, Split, Blurred };
 SideArtMode SideArtNow();
 // Something is to be shown beside the picture, so the window opens 16:9 at least

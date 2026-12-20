@@ -26,6 +26,7 @@
 #include "first_to.h"
 
 #include "portmap.h"
+#include "../recomp-common/launcher/src/online.h"
 #include "turn.h"
 
 #include <array>
@@ -105,6 +106,10 @@ public:
     bool HeardDirectly(const NetAddress &peer) const; // (whether any packet from its IP came straight to this socket)
     // A packet straight to it, never through the relay (nothing in `only`): a try at a direct way during a relayed match
     void SendDirect(const NetAddress &to, const uint8_t *data, size_t size);
+    // Whether the packet last received came through the relay; and a peer heard both ways kept on the relay, or not: the
+    // way it answers by is one that reaches it, which a packet heard from it straight doesn't say
+    bool CameRelayed() const { return cameRelayed; }
+    void Keep(const NetAddress &peer, bool onRelay);
 
 private:
     UdpSocket raw;
@@ -117,8 +122,20 @@ private:
     std::string user, password;
     bool only = false, saidFailed = false;
     int wrapsSaid = 0, dataSaid = 0, directSaid = 0; // (CPS2RECOMP_NET_DEBUG: the first packets through the relay, said)
-    std::vector<NetAddress> direct, relayed; // (peers heard directly, and only through the relay)
+    std::vector<NetAddress> direct, relayed; // (peers heard directly, and through the relay)
+    std::vector<NetAddress> kept; // (those kept on the relay though heard directly too: Keep)
+    bool cameRelayed = false;
+    bool OnRelay(const NetAddress &peer) const;
     void Tick();
+    struct Slow {
+        uint64_t due;
+        NetAddress from;
+        std::vector<uint8_t> data;
+    };
+    std::vector<NetAddress> sentTo;
+    void SendRaw(const NetAddress &to, const uint8_t *data, size_t size);
+    std::deque<Slow> slowDirect, slowRelay; // (CPS2RECOMP_NET_WAYS, tests)
+    static int Late(UdpSocket &socket, std::deque<Slow> &slow, uint64_t ms, uint8_t *data, size_t size, NetAddress &from);
 };
 
 class Netplay {
@@ -188,11 +205,17 @@ public:
         // (--net-forward on|off: the home router asked to forward a port to the game, by UPnP or NAT-PMP (portmap.h),
         // the address outside it made told with the rest)
         bool forward = true;
+        // (the match said on this network while the host waits, and its address there shown: LanSay. Off only in the
+        // protocol checks, which touch no network but the loopback)
+        bool lan = true;
         int delay = kDefaultDelay;
         int runAhead = 0; // (this machine's run-ahead, as the others' network readout shows it: its own)
         bool earlyFrame = false; // (... and its Early frame)
         bool oneFrameLess = false; // (... and its One frame less, in the games that have it)
         int widescreen = 0;      // (this machine's widescreen setting, 0 off: the match is widescreen only when all have it on)
+        // (this player's side wanted in a match of two, Preferred side: 0 none, 1 player 1, 2 player 2. One who wants a
+        // side gets it; both wanting the same one, the host picks at random: Assign)
+        int side = 0;
         std::string set;         // (hosting: the match's set, as the Set format's choice says it, "Casual", "FT3"...: for an invitation)
         std::string service = Service(); // (--net-service URL; "off": none, the host's address only)
         std::string renewCode, renewSecret; // (hosting again after a player left: the code they know, kept)
@@ -227,6 +250,9 @@ public:
     // reach, and a direct connection with most of them can't be made. -1: not known (a server didn't answer)
     int StrictNetwork() const { return strict; }
     std::string code;    // (hosting) the match's code, once the service has given one, as said ("K7Q-M2X")
+    // (hosting) this machine's address on its home network, as the others on it join at (its IPv4 address, with ":PORT"
+    // off the usual port): said while it waits, as the launchers there list the match (LanSay: cps2recomp #751)
+    std::string lan;
     const std::string &Secret() const {
         return secret;
     }
@@ -264,6 +290,15 @@ public:
     // (joining) the host's player has already pressed Start: the host was playing while it waited (--net-arcade)
     bool HostIn() const {
         return hostIn;
+    }
+    // The side this player wanted (Preferred side: 0 none, 1 player 1, 2 player 2), and whether the sides of this match
+    // were given by what each wanted: the host's welcome says so (an older host, or one playing while it waited, gives
+    // its own player 1)
+    int SideWanted() const {
+        return settings.side;
+    }
+    bool SidesByPreference() const {
+        return sidesByPreference;
     }
     // The time a packet takes there and back (ms; the frame's wait for it to be read taken off): to the other player,
     // or to the farthest in a match of more machines (a joining machine's to the host and on to the farthest of the
@@ -305,6 +340,21 @@ public:
     // went back
     int Jitter() const;
     void Rollbacks(int &count, int &most);
+    // The match's readout for Network stats: this machine's own (Ping, Jitter, Rollbacks, Relayed); a spectator's, the
+    // host's as it sends it with the controls (from a host from before it, never: MatchSaid false), with each machine's
+    // DelayOf, AheadOf, EarlyOf and OneLessOf as the host has them
+    bool MatchSaid() const { return !settings.watching || matchSaid; }
+    int MatchPing() const { return settings.watching ? matchPing : Ping(); }
+    int MatchJitter() const { return settings.watching ? matchJitter : Jitter(); }
+    bool MatchRelayed() const { return settings.watching ? matchRelayed : Relayed(); }
+    void MatchRollbacks(int &count, int &most) {
+        if (settings.watching) {
+            count = matchRollCount;
+            most = matchRollMost;
+        } else {
+            Rollbacks(count, most);
+        }
+    }
     // The frame just run as the one shown (not run again in a rollback): the controls it was run with, every player's
     // (this machine's own, the others' as they came or as guessed); false when it did not run (the host's pause for
     // choosing) or this machine is watching. Run-ahead and the input lag readout run on from it (Port::RunFrame).
@@ -444,11 +494,19 @@ private:
     // the match off the relay (RelaySocket::Through then sends straight to it)
     void TryDirect(uint64_t now);
     RelaySocket socket;
+    // Matches on this network (launcher::LanBeacon): while the host waits for players its game says what it is every
+    // second by a broadcast, and to a launcher that asks at its address (a kLanAsk to the game's port), so that a
+    // launcher on the same network lists it and joins it at its address, the online service not needed. Not for a
+    // match made for an invited player
+    launcher::LanBeacon lanBeacon;
+    std::string LanWords() const;
+    void LanSay();
     // (the handshake: the hello or the welcome, sent again until answered)
     std::vector<uint8_t> greeting;
     uint32_t build = 0;
     uint64_t began = 0, sent = 0;
     bool hostIn = false;
+    bool sidesByPreference = false; // (SidesByPreference: the host's, or as its welcome said)
     void Hello();             // (joining: the hello, with the people here and the service's number for this machine)
     void Welcome(Port &port, const std::vector<uint8_t> *snapshot = nullptr, uint32_t start = 0); // (hosting: the welcome, and the game as it is, for those who come)
     int joinPort = 0;
@@ -565,6 +623,10 @@ private:
     std::array<int, kMostMachines> earlies{}; // (... and its Early frame: EarlyOf)
     std::array<int, kMostMachines> lesses{};  // (... and its One frame less: OneLessOf)
     int spectatorsSaid = 0;     // (joining: the host's spectators, as its controls last said: SpectatorCount)
+    // (watching: the match's readout as the host last sent it with the controls: MatchSaid and the rest)
+    bool matchSaid = false;
+    int matchPing = 0, matchJitter = 0, matchRollCount = 0, matchRollMost = 0;
+    bool matchRelayed = false;
     bool widescreenOff = false; // (hosting: widescreen off for the match, a joining machine having it off: WidescreenOff)
     uint64_t rollbackSecond = 0;              // (Rollbacks: the second counted, its rollbacks and their most frames,
     int rollbackCount = 0, rollbackMost = 0;  //  and the last whole second's)
@@ -588,7 +650,9 @@ private:
         int runAhead = -1;         // (... and its run-ahead)
         int early = -1;            // (... and its Early frame)
         int oneLess = -1;          // (... and its One frame less)
+        int side = 0;              // (... and the side its player wants: Settings::side)
         uint64_t lastHeard = 0, greeted = 0;
+        bool answered = false;   // (hosting: it has said it has the welcome, before the match begins)
         uint32_t chunksHad = 0;  // (hosting: the pieces of the state it has)
         int setTarget = 0;
         std::array<int, 2> setScore{};
@@ -605,6 +669,7 @@ private:
         uint64_t madeAt = 0; // (when its first packet made the link: the connection report)
         uint64_t triedDirect = 0, offRelayAt = 0; // (the last try at a direct way, and when one was found: Netplay::TryDirect)
         bool wasRelayed = false;
+        bool moved = false;      // (LinkMoved, said)
         double jitter = 0;       // (how far its times there and back differ from `ping`, on average)
         int farthest = 0;        // (from the host) the longest ping of the other joining machines to it, ms
         // (the chat to it: the lines it hasn't said it has, and when they were last sent; and the lines from it, all
@@ -616,6 +681,14 @@ private:
     bool LinkRelayed(const Link &link, uint64_t now) const; // (its packets go, or come, through a relay)
     std::vector<Link> links;
     Link *LinkFrom(const NetAddress &from);
+    // One machine is heard from several addresses: its own, and the relay's (the same packet sent each way, and the way
+    // back changes once a direct one is heard). So a packet from an address that isn't a link's own may still be that
+    // link's: hosting, from any address of the same ticket (as the service told them, or as a hello with it came from);
+    // joining, from any of the host's. The link is moved there, as that is the way its packets now come. Null: nobody's
+    Link *LinkMoved(const NetAddress &from);
+    void Belongs(const NetAddress &address, uint32_t ticket); // (hosting: the address is that ticket's, the last said)
+    std::vector<std::pair<NetAddress, uint32_t>> owners;
+    const char *WayOf(const NetAddress &from) const; // (through this side's relay or not: for the log)
     int LinkPing(const Link &link) const;
     // (hosting: those still waited for: how many more players)
     int Wanted() const;
@@ -668,6 +741,8 @@ private:
     std::vector<std::pair<int, std::string>> eventNotices;
 
     void SendTo(const NetAddress &to, const std::vector<uint8_t> &packet);
+    // (... an answer to the packet last received, the way it came: through this side's relay, or straight)
+    void Reply(const NetAddress &from, const std::vector<uint8_t> &packet);
     void SendAll(const std::vector<uint8_t> &packet, const Link *except = nullptr);
     void SendInputs(uint64_t now);
     void SendInputs(Link &link);

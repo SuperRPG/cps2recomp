@@ -3,6 +3,7 @@
 //
 // The in-game menu (menu.h): the shared menu told what a CPS-2 game's is made of.
 #include "menu.h"
+#include "controls.h"
 
 #include <cstring>
 
@@ -36,9 +37,9 @@ namespace {
             return false; // (a game's Advanced options: set once, on its page in the launcher)
         }
         if (category == "Online") {
-            return name == "online_first_to"; // (beside Host a match; the rest: the launcher and the match's menu)
+            return name == "online_first_to" || name == "online_side"; // (beside Host a match; the rest: the launcher and the match's menu)
         }
-        for (const char *one : {"socd", "slowdown", "hidden_characters", "skip_intro", "keyboard_only", "export_svg", "window_size",
+        for (const char *one : {"socd", "slowdown", "hidden_characters", "skip_intro", "keyboard_only", "right_stick_click", "export_svg", "window_size",
                                 "display_vsync", "display_borderless", "display_drawn", "video_size", "video_replay", "scene_clip_length",
                                 "model_export_size", "training_mode"}) {
             if (name == one) {
@@ -55,7 +56,7 @@ namespace {
     // The order a tab's rows come in: those most often changed first (the rest after them, as the game lists them)
     int MenuRank(const char *name) {
         static const char *const kOrder[] = {
-            "free_play", "run_ahead", "early_frame", "one_frame_less", "rewind", "practice_point", "rapid_fire",                                   // Game
+            "free_play", "run_ahead", "early_frame", "one_frame_less", "rewind", "rewind_countdown", "practice_point", "rapid_fire",                                   // Game
             "display_shader", "display_shape", "display_scaling", "overlay_opacity", "custom_colours", "widescreen_walls", "input_lag", "fps_counter", "speedrun_timer", // Display
             "custom_soundtrack", "sound_filter",                                                                  // Sound
             "hit_boxes", "frame_data", "frame_meter", "input_display", "damage_readout", "health_refill", "gauge_refill",
@@ -118,9 +119,14 @@ void Menu::OpenOnline(Online online) {
 namespace {
     constexpr const char *kSavedMatches = "Saved matches";
     constexpr const char *kSavedScenes = "Saved scenes";
+    constexpr const char *kControls = "Controls";
+    std::string ControlsPage(int player) {
+        return "Player " + std::to_string(player + 1) + " controls";
+    }
 } // namespace
 
 void Menu::Open(bool withStates) {
+    m_listening = false;
     if (onOpen) {
         onOpen();
     }
@@ -153,6 +159,8 @@ void Menu::Configure(bool withStates) {
         config.pages.push_back({name, page ? page->parent : "", page ? page->description : ""});
     }
     config.pages.push_back({"Arcade monitor", "Display", "A CRT at the board's own resolution: set on the launcher."});
+    // (the preset drawing now's own settings: with no shader it has no rows, and is not there)
+    config.pages.push_back({recomp::shaders::kParametersPage, recomp::layout::kDisplay, recomp::shaders::kParametersPageDescription, false});
     std::vector<std::string> modes;
     for (const cps2recomp::Page &page : game.pages) {
         if (std::any_of(std::begin(standard), std::end(standard), [&page](const char *name) { return !strcmp(page.name, name); })) {
@@ -210,6 +218,21 @@ void Menu::Configure(bool withStates) {
         }
         config.tabs.insert(training == config.tabs.end() ? config.tabs.end() : training + 1, recomp::MenuTab{"Replays", {"Replays", kSavedMatches}});
     }
+    // (the Controls tab, before System: a page for each player's keys and buttons)
+    if (controls) {
+        recomp::MenuTab tab{kControls, {kControls}};
+        config.pages.push_back({kControls, "",
+                                "Each player's keys and gamepad buttons, changed here as on the launcher's Controllers page.", false});
+        for (int player = 0; player < controls->Players(); player++) {
+            const std::string page = ControlsPage(player);
+            config.pages.push_back({page, kControls,
+                                    "Choose an action, then press its key or gamepad button. Esc: unchanged. Backspace: no key.", false});
+            tab.pages.push_back(page);
+        }
+        auto system = std::find_if(config.tabs.begin(), config.tabs.end(),
+                                   [](const recomp::MenuTab &t) { return t.name == recomp::layout::kTabSystem; });
+        config.tabs.insert(system, tab);
+    }
     if (scenesPage) {
         config.pages.push_back({kSavedScenes, recomp::layout::kSceneExport,
                                 "This game's saved scenes, clips and whole stages. Choose one to see it as 3D cut-outs in your browser.", false});
@@ -241,6 +264,14 @@ void Menu::Configure(bool withStates) {
         }
         config.features.push_back({feature.category, feature.title, description, {feature.choices.begin(), feature.choices.end()},
                                    (feature.flags & cps2recomp::kFeatureFavourites) != 0});
+    }
+    // (the Shader settings page's rows, after the game's: `config.value` and the rest take a row from `base + of->size()` on
+    // for one of them, and a row that is none of the game's features is no feature of it)
+    const size_t shaderAt = config.features.size();
+    m_shaderRows = recomp::shaders::RowsOf(shaderParameters);
+    m_shaderRows.resize(std::min(m_shaderRows.size(), shaderValues.size()));
+    for (const recomp::shaders::Row &row : m_shaderRows) {
+        config.features.push_back({recomp::shaders::kParametersPage, row.title, row.description, row.steps.labels});
     }
     // (the player's favourite stages, by name, the same for every list of them: settings.ini's [favourites] stages, the
     // names a "|" apart)
@@ -314,13 +345,46 @@ void Menu::Configure(bool withStates) {
             config.commands.push_back({kSavedScenes, row.title, row.detail});
         }
     }
+    // (then the Controls tab's: each player's actions, then his Usual layout)
+    m_bindBase = SIZE_MAX;
+    if (controls) {
+        m_bindBase = config.commands.size();
+        for (int player = 0; player < controls->Players(); player++) {
+            const std::string page = ControlsPage(player);
+            for (int action = 0; action < controls->Actions(); action++) {
+                config.commands.push_back({page, controls->Row(player, action),
+                                           "Choose, then press the key or gamepad button for it. Esc: unchanged. Backspace: no key."});
+            }
+            config.commands.push_back({page, "Usual layout", "Puts this player's keys and gamepad buttons back as they first were."});
+        }
+    }
     // (a row's feature, by its place in the game's: SIZE_MAX for a row that is none)
     const auto featureOf = [of, base](size_t row) { return row >= base && row - base < of->size() ? (*of)[row - base] : SIZE_MAX; };
-    config.value = [featureOf](size_t row) {
+    config.value = [this, featureOf, shaderAt](size_t row) {
+        if (row >= shaderAt) {
+            const size_t k = row - shaderAt;
+            return k < m_shaderRows.size() ? m_shaderRows[k].steps.IndexOf(shaderValues[k]) : 0;
+        }
         const size_t feature = featureOf(row);
         return feature == SIZE_MAX ? 0 : cps2recomp::FeatureSetting(cps2recomp::TheGame().features[feature].name);
     };
-    config.setValue = [this, decided, featureOf](size_t row, int value) {
+    config.setValue = [this, decided, featureOf, shaderAt](size_t row, int value) {
+        if (row >= shaderAt) {
+            // (a Shader settings row: the shader's value at once, and kept for this preset)
+            const size_t k = row - shaderAt;
+            if (k >= m_shaderRows.size() || k >= shaderParameters.size() || k >= shaderValues.size()) {
+                return;
+            }
+            shaderValues[k] = m_shaderRows[k].steps.ValueAt(value);
+            if (shaderSet) {
+                shaderSet(shaderParameters[k].name, shaderValues[k]);
+            }
+            recomp::Ini settings(cps2recomp::SettingsPath());
+            settings.load();
+            recomp::shaders::Keep(settings, shaderKey, shaderParameters[k], shaderValues[k]);
+            settings.save();
+            return;
+        }
         const size_t feature = featureOf(row);
         if (feature == SIZE_MAX || (decided && decided(feature)) || ReadOnly(cps2recomp::TheGame().features[feature].name)) {
             return;
@@ -365,7 +429,11 @@ void Menu::Configure(bool withStates) {
         recomp::Ini preset("");
         recomp::SetPreset(preset, list, "enhanced");
         std::vector<int> defaults = recomp::FeatureValues(preset, list);
-        config.defaultValue = [defaults = std::move(defaults), featureOf](size_t row) {
+        config.defaultValue = [this, defaults = std::move(defaults), featureOf, shaderAt](size_t row) {
+            if (row >= shaderAt) {
+                // (a Shader settings row: the preset's own value)
+                return row - shaderAt < m_shaderRows.size() ? m_shaderRows[row - shaderAt].steps.initial : 0;
+            }
             const size_t feature = featureOf(row);
             return feature < defaults.size() ? defaults[feature] : 0;
         };
@@ -383,6 +451,7 @@ void Menu::Configure(bool withStates) {
         config.hotkey = [this](size_t feature) { return feature < m_ids.size() ? m_hotkeys.Of(m_ids[feature]).Name() : std::string(); };
         config.hotkeyName = recomp::sdl::kHotkeyName;
     }
+    config.slotInfo = slotInfo; // (the stage, when, a picture: recomp-common's state_slots.h)
     m_menu.Configure(std::move(config));
     m_configured = true;
 }
@@ -461,7 +530,38 @@ void Menu::Faster(int by) {
     m_menu.SetSpeed(m_menu.Speed() + by);
 }
 
+void Menu::StartListening(int player, int action) {
+    m_listening = true;
+    m_bindPlayer = player;
+    m_bindAction = action;
+    m_menu.Note("Press a key or gamepad button for player " + std::to_string(player + 1) + "'s " +
+                controls->ActionTitle(action) + "   Esc: unchanged   Backspace: no key");
+}
+
+bool Menu::BindListen(const SDL_Event &event) {
+    if (!m_listening || !controls || m_online || !m_menu.IsOpen()) {
+        m_listening = false;
+        return false;
+    }
+    bool taken = false;
+    std::string said;
+    const Controls::Heard heard = controls->Listen(event, m_bindPlayer, m_bindAction, taken, said);
+    if (heard == Controls::Heard::Refused) {
+        m_menu.Note(said + "   Esc: unchanged");
+    } else if (heard != Controls::Heard::Nothing) {
+        m_listening = false;
+        Configure(m_withStates); // (the rows say what each action has now)
+        m_menu.Note(heard == Controls::Heard::Cancelled ? std::string("Unchanged.")
+                    : heard == Controls::Heard::Already ? said
+                                                        : controls->Row(m_bindPlayer, m_bindAction));
+    }
+    return taken;
+}
+
 Menu::Action Menu::Buttons(uint16_t pressed) {
+    if (m_listening) {
+        return Action::None; // (the key or button is BindListen's)
+    }
     unsigned buttons = 0;
     buttons |= (pressed & cps2recomp::kUp) ? recomp::kMenuUp : 0;
     buttons |= (pressed & cps2recomp::kDown) ? recomp::kMenuDown : 0;
@@ -479,12 +579,15 @@ Menu::Action Menu::Buttons(uint16_t pressed) {
 }
 
 Menu::Action Menu::Press(unsigned buttons) {
+    if (m_listening) {
+        return Action::None;
+    }
     return Act(Shown().Buttons(buttons));
 }
 
 bool Menu::Mouse(const SDL_Event &event, SDL_Window *window, const recomp::sdl::MenuPlace &place, Action &action) {
     recomp::Menu::Chosen chosen;
-    if (!IsOpen() || !recomp::sdl::MouseEvent(event, window, place, Shown(), chosen)) {
+    if (!IsOpen() || m_listening || !recomp::sdl::MouseEvent(event, window, place, Shown(), chosen)) {
         action = Action::None;
         return false;
     }
@@ -501,6 +604,20 @@ Menu::Action Menu::Act(const recomp::Menu::Chosen &chosen) {
     case recomp::Menu::Chosen::ResetOptions: return Action::ResetOptions;
     case recomp::Menu::Chosen::Command:
         m_command = static_cast<size_t>(chosen.id);
+        if (!m_online && controls && m_command >= m_bindBase) {
+            // (a Controls row: an action, listening for its key or button; or the player's Usual layout)
+            const size_t rows = static_cast<size_t>(controls->Actions()) + 1;
+            const int player = static_cast<int>((m_command - m_bindBase) / rows);
+            const int row = static_cast<int>((m_command - m_bindBase) % rows);
+            if (row == controls->Actions()) {
+                controls->Reset(player);
+                Configure(m_withStates);
+                m_menu.Note("Player " + std::to_string(player + 1) + "'s controls are back as they first were.");
+            } else {
+                StartListening(player, row);
+            }
+            return Action::None;
+        }
         if (!m_online && m_command >= cps2recomp::TheGame().commands.size()) {
             m_replay = m_command - cps2recomp::TheGame().commands.size();
             if (m_replay >= replays.size()) {

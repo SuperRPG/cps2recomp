@@ -191,6 +191,12 @@ constexpr uint8_t kModeHandicap = 3;
 constexpr uint32_t kHandicap = 0xA9;        // byte
 constexpr uint8_t kAttackMost = 250;
 
+// "Up drops the pair" (the port's hard_drop, steer.cpp): off unless chosen, and never in online play, where both
+// sides must play the board's game
+inline bool HardDropOn() {
+    return cps2recomp::FeatureOn("hard_drop") && !cps2recomp::OnlinePlay();
+}
+
 // Super Puzzle Fighter II X' (patched/spf2xpri.cfg) puts the X' balance of HD Remix on this program. X' patches only
 // the European program, so the addresses below are the X' program's own and don't use At(). The USA game builds these
 // sources too, but XPrime() is never true there.

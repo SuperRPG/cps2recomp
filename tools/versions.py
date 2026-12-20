@@ -11,12 +11,15 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gamecfg  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "VERSIONS.md")
 
 HEAD = """# Regions and patches
 
-Every ROM set CPS-2 Recomp plays: %(sets)d of Capcom's and %(patches)d patched ones, and %(mods)d mods. No game files and no patches are
+Every ROM set CPS-2 Recomp plays: %(sets)d of Capcom's, %(community)d community game%(plural)s, %(patches)d patched ones, and %(mods)d mods. No game files and no patches are
 included.
 
 <!-- Made by tools/versions.py from games/*/game.cfg and games/*/patched/*.cfg: change those, not this. -->
@@ -30,9 +33,11 @@ or a folder of its files, and choose that folder in the launcher's settings. A g
 has a **Region** list on its page. Another release with a program of its own, and each patched set, is in the game's
 **Version** list.
 
-**Checking them.** [`dat/cps2recomp.dat`](../dat/cps2recomp.dat) is these sets for a ROM manager (clrmamepro, ROMVault):
-every file each game reads, with its size, CRC32 and SHA-1, and each clone with its parent, so split, merged and
-non-merged sets all check.
+**Checking them.** [`dat/cps2recomp.dat`](../dat/cps2recomp.dat) (also included in every release download) lists these
+sets for a ROM manager (**clrmamepro**, **ROMVault**) to check or rebuild what you have: every file each game reads,
+with its size, CRC32 and SHA-1, and each clone with its parent, so split, merged and non-merged sets all check. See
+[MAME's guide to ROM sets](https://docs.mamedev.org/usingmame/aboutromsets.html) for how the different set types work
+and why files may be missing.
 
 **Revisions.** A set works only if it is in these tables: the date matters as much as the region. A port is made from
 one release's program, and another date's has its code in other places. The launcher checks every file and says what
@@ -118,7 +123,7 @@ def page():
         name = series(base)
         return (name == "Other games", name, one(games[base], "name"), base != game)
 
-    regions, patches, mods, sets = {}, {}, [], set()
+    regions, patches, mods, sets, community = {}, {}, [], set(), set()
     for game in sorted(games, key=order):
         keys = games[game]
         group = series(one(keys, "version_of") or game)
@@ -130,15 +135,21 @@ def page():
         if one(keys, "extra_set"):
             own += ", with `%s`" % one(keys, "extra_set").split()[0]
         others = [[part.strip() for part in other.split("|")] for other in keys.get("other_set", [])]
-        sets.update([one(keys, "rom_set")] + [o[0] for o in others])
+        # (a community game, Arcade Atavism's Final Fight remake, is not one of Capcom's sets)
+        (community if one(keys, "mod_author") else sets).update([one(keys, "rom_set")] + [o[0] for o in others])
         regions.setdefault(group, []).append([link, own, ", ".join("`%s` (%s)" % (o[0], region(o[1])) for o in others) or "–"])
-        for path in sorted(glob.glob(os.path.join(ROOT, "games", game, "patched", "*.cfg"))):
+        for path in gamecfg.patched_files(os.path.join(ROOT, "games", game, "patched")):
             patch, comment = read(path)
-            what, made = about(path, comment)
             version = re.search(r"\b(?:rc|v)\d+\b", one(patch, "rom_name"))
+            if gamecfg.older_release(path):  # (an older release of the set above: its version beside the latest's)
+                rows = patches[group]
+                rows[-1][2] += (", " if "too)" in rows[-1][2] else " (") + (version.group(0) if version else "older")
+                rows[-1][2] = rows[-1][2].replace(" too)", "") + " too)"
+                continue
+            what, made = about(path, comment)
             patches.setdefault(group, []).append(["[%s](%s)" % (one(patch, "name"), one(patch, "mod_url")), "`%s`" % one(patch, "rom_set"),
                                                   version.group(0) if version else "–", what, made])
-    count = {"sets": len(sets), "mods": len(mods), "patches": sum(len(rows) for rows in patches.values())}
+    count = {"sets": len(sets), "community": len(community), "plural": "" if len(community) == 1 else "s", "mods": len(mods), "patches": sum(len(rows) for rows in patches.values())}
     text = HEAD % count + REGIONS
     for group, rows in regions.items():
         text += "\n### %s\n\n" % group + table(["Game", "Made from", "Also plays"], rows)

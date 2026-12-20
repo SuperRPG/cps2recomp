@@ -107,8 +107,9 @@ They are drawn under the picture, under a shader too.
 player's ROM set by the launcher's Tools > Make side art, never while a game plays: `port/side_art.h`,
 `docs/SIDE_ART.md` (how a game gets some: `side_art_N` lines in its `game.cfg`). Its **Blurred game** needs no pictures
 and is in every game: the game's own picture as it plays, enlarged, blurred and dimmed on each side, drawn by the
-graphics card with nothing read back (`port/backdrop.h`, the same blur as Spelunkomp's and SF3comp's). A game with no
-pictures has Off and Blurred game alone. Its pictures are painted over the bezel, where there is one; Blurred game takes
+graphics card with nothing read back (`port/backdrop.h`, the same blur as Spelunkomp's and SF3comp's). **Cover**
+and **Two covers** show the covers the launcher downloaded or the player's own (the launcher says which in
+`RECOMP_COVERS`: `recomp-common/game_covers.h`); a game with no pictures of its own shows its cover. Its pictures are painted over the bezel, where there is one; Blurred game takes
 the bezel's place. Side art is not on Android; bezels are.
 
 | Feature | Choices |
@@ -117,7 +118,7 @@ the bezel's place. Side art is not on Android; bezels are.
 | Side art | Off, On (one picture each side), Split (one picture's left half on the left, its right half on the right), Blurred game |
 | Side art blur | Medium, Light (half as blurred), Heavy (twice): for Blurred game |
 | Side art size | Fit (whole, over a blurred, darkened copy that fills the side), Fill (as large as fills the side) |
-| Side art picture | Title and opening, Follow the fighters (a game that says its fighters), or one picture for both sides |
+| Side art picture | Title and opening, Follow the fighters (a game that says its fighters), one picture for both sides, Cover (the launcher's cover of the game on both sides) or Two covers (its next cover on the right) |
 
 ## Players and buttons
 
@@ -132,9 +133,19 @@ out with its own launcher's table; the shared buttons its table has not got are 
 game, which reads the shared table, has only its own. A fighting game's table (and the shared one) has two more:
 `ppp` and `kkk`, all three punches and all three kicks at once, with no key or button until they are given one.
 
+The in-game menu's **Controls** tab changes them while playing (`port/controls.h`): a section for each player, a row for
+each action with its key and gamepad button. A row chosen listens: the next key or gamepad button (or trigger) is the
+action's, Esc leaves it as it was, Backspace takes its key away, and Usual layout puts the player's back. The Controllers
+page's rules hold (a gamepad input another of the player's actions had is swapped with it; a key is one player's only),
+and each change is written to `settings.ini` and played with at once.
+
 For JoyToKey or another controller-to-keyboard mapper, turn on **Game → Keyboard only**. The game reads the mapped
 keys and ignores native gamepad buttons, sticks and shortcuts, including right-stick chat. Online it is your machine's
 own, as set before the match. Turn it off to use your gamepad bindings again.
+
+The right stick's click, when no game button is set to it, pauses the game, or opens the chat online. The launcher's
+Controllers page has **Right stick click** (`right_stick_click`) to make it do nothing, for a click by accident; the
+zoom's shortcut with it and a hotkey given to it still work.
 
 A controller SDL doesn't know as a gamepad (an arcade panel that isn't an XInput one, issue #213) is given its
 mapping by a `gamecontrollerdb.txt` in [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB)'s form:

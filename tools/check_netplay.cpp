@@ -37,6 +37,14 @@ namespace launcher {
 std::vector<LocalAddress> local_addresses() {
     throw std::runtime_error("unexpected network interface discovery");
 }
+// (the match said on this network: Settings::lan is off here)
+LanBeacon::~LanBeacon() {}
+void LanBeacon::say(const std::string &) {
+    throw std::runtime_error("unexpected broadcast on this network");
+}
+std::string lan_words(const LanMatch &) {
+    throw std::runtime_error("unexpected broadcast on this network");
+}
 }
 
 namespace port {
@@ -53,6 +61,7 @@ struct NetplayTest {
         settings.people = 1;
         settings.name = hosting ? "Host" : "Guest";
         settings.service = "off";
+        settings.lan = false;
         return settings;
     }
 
@@ -1263,6 +1272,37 @@ struct NetplayTest {
         }
     }
 
+    // One machine, heard from several addresses as the way changes in the handshake (the relay's copy of a hello first,
+    // then a direct one): its packets are still its own on both sides, and nobody else's are taken for them
+    static void MovedLinks() {
+        std::string error;
+        std::array<NetAddress, 5> at;
+        for (int n = 0; n < 5; ++n) {
+            Require(UdpSocket::Resolve("127.0.0.1", 21000 + n, at[n], error), "address: " + error);
+        }
+        Netplay client(Settings(false));
+        client.candidates = {at[0], at[1]};
+        Require(!client.LinkMoved(at[0]), "a host was made of an address before its welcome");
+        client.links.resize(1);
+        client.links[0].address = at[0];
+        Require(client.LinkMoved(at[1]) == &client.links[0] && client.links[0].address == at[1],
+                "the host's packets from another of its addresses were not taken");
+        Require(!client.LinkMoved(at[2]) && client.links[0].address == at[1], "a stranger was taken for the host");
+
+        Netplay host(Settings(true));
+        host.candidates = {at[0], at[1], at[2], at[3]};
+        host.Belongs(at[0], 1), host.Belongs(at[1], 1), host.Belongs(at[2], 2), host.Belongs(at[3], 3), host.Belongs(at[4], 0);
+        host.links.resize(2);
+        host.links[0].address = at[0], host.links[0].ticket = 1;
+        host.links[1].address = at[2], host.links[1].ticket = 2;
+        Require(host.LinkMoved(at[1]) == &host.links[0] && host.links[0].address == at[1], "a player who changed ways was not known");
+        Require(host.LinkMoved(at[2]) == &host.links[1] && host.links[0].address == at[1], "one player's address went to another");
+        Require(!host.LinkMoved(at[3]), "one who is not here yet was taken for a player");
+        Require(!host.LinkMoved(at[4]), "an address of no ticket was taken for a player's");
+        host.Belongs(at[0], 2); // (the last to say it has it)
+        Require(host.LinkMoved(at[0]) == &host.links[1], "an address did not go to the ticket that said it last");
+    }
+
     // A host waiting for a player: a STUN server is asked now and then (the router keeps the port), and another address in
     // the answer is told to the service with the same code, once it says nobody has joined
     static void WaitingHostAddress() {
@@ -1452,6 +1492,12 @@ struct NetplayTest {
         viewer.start = viewer.ack = 10000;
         viewer.heard = NowMs();
         host.confirmed = 10005;
+        for (int m = 0; m < 4; ++m) { // (each machine's readout: delay, run-ahead, Early frame and One frame less)
+            host.delays[m] = m + 1;
+            host.aheads[m] = m == 3 ? -1 : m;
+            host.earlies[m] = m & 1;
+            host.lesses[m] = m == 2 ? 1 : 0;
+        }
         for (uint32_t frame = viewer.start; frame < host.confirmed; ++frame) {
             auto &input = host.watchInputs[frame % Netplay::kWatchFrames];
             for (int player = 0; player < 4; ++player) input.players[player] = InputAt(player, frame - viewer.start);
@@ -1472,6 +1518,21 @@ struct NetplayTest {
         watch.watchToken = viewer.token;
         watch.Take(watch.links[0], packet.data(), packet.size());
         Require(watch.watchUpTo == host.confirmed, "late spectator did not advance to confirmed frame");
+        Require(watch.MatchSaid() && watch.MatchPing() == host.Ping() && watch.DelayOf(0) == 1 && watch.DelayOf(3) == 4 &&
+                    watch.AheadOf(2) == 2 && watch.AheadOf(3) == -1 && watch.EarlyOf(1) == 1 && watch.EarlyOf(2) == 0 &&
+                    watch.OneLessOf(2) == 1 && watch.OneLessOf(1) == 0,
+                "spectator did not take the match's readout sent with the controls");
+        {
+            // (a host from before it sends the controls alone: the spectator reads them, and says no readout)
+            Netplay older(settings);
+            older.links.resize(1);
+            older.needed = older.machines = 4;
+            older.current = older.watchUpTo = 10000;
+            older.watchToken = viewer.token;
+            const size_t controls = 5 + 2 + viewer.token.size() + 4 + 1 + 5 * (4 * 2 + 4);
+            older.Take(older.links[0], packet.data(), controls);
+            Require(older.watchUpTo == host.confirmed && !older.MatchSaid(), "controls without a readout were refused, or read as one");
+        }
         for (uint32_t frame = viewer.start; frame < host.confirmed; ++frame) {
             const auto &actual = watch.watchInputs[frame % Netplay::kWatchFrames];
             const auto &expected = host.watchInputs[frame % Netplay::kWatchFrames];
@@ -1581,6 +1642,44 @@ struct NetplayTest {
                 "right Alt binding took the wrong physical key");
     }
 
+    // Preferred side in a match of two (Netplay::Assign): one who wants a side gets it, both wanting the same one is
+    // picked at random (both ways seen), none wanted leaves the host player 1; no preferences when the host's welcome
+    // didn't give them (a match it played while waiting), and the side wanted rides in the hello's flags
+    static void PreferredSides() {
+        const auto assign = [](int mine, int theirs, bool byPreference) {
+            Netplay host(Settings(true));
+            host.settings.side = mine;
+            host.needed = 2;
+            host.people = 1;
+            host.sidesByPreference = byPreference;
+            host.links.resize(1);
+            host.links[0].people = 1;
+            host.links[0].side = theirs;
+            host.Assign();
+            Require(host.Player(0, 0) + host.Player(1, 0) == 1, "preferred sides: both players on one side");
+            return host.Player(0, 0); // (the host's player)
+        };
+        Require(assign(0, 0, true) == 0, "no preference: the host is not player 1");
+        Require(assign(2, 0, true) == 1, "the host's Player 2 not given");
+        Require(assign(0, 1, true) == 1, "the joiner's Player 1 not given");
+        Require(assign(1, 0, true) == 0 && assign(0, 2, true) == 0, "a preference for the usual sides changed them");
+        Require(assign(2, 1, true) == 1, "different preferences not both given");
+        Require(assign(0, 1, false) == 0 && assign(2, 0, false) == 0, "preferences used without the welcome's flag");
+        bool sawHostOne = false, sawHostTwo = false;
+        for (int i = 0; i < 200 && !(sawHostOne && sawHostTwo); ++i) {
+            const int host = assign(1, 1, true);
+            sawHostOne = sawHostOne || host == 0;
+            sawHostTwo = sawHostTwo || host == 1;
+        }
+        Require(sawHostOne && sawHostTwo, "the same preference was not picked at random");
+        for (int side = 0; side <= 2; ++side) {
+            Netplay guest(Settings(false));
+            guest.settings.side = side;
+            guest.Hello();
+            Require(guest.greeting.size() >= 1 && ((guest.greeting.back() >> 3) & 3) == side, "the hello's side wanted differs");
+        }
+    }
+
     static void Run() {
         for (const auto &[name, run] : std::initializer_list<std::pair<const char *, void (*)()>>{
                  {"reopening host packets (loopback UDP)", ReopeningPackets},
@@ -1603,8 +1702,10 @@ struct NetplayTest {
                  {"fighter picks before same-frame mode commands under rollback", ModePickOrder},
                  {"four-stream confirmed spectators and read-only controls", SpectatorControls},
                  {"host seat changes in a match of four, three or two, frame-exact and rolled back to", SeatChanges},
+                 {"preferred sides in a match of two: given, both the same at random, the hello's flags", PreferredSides},
                  {"a strict network from two STUN servers' answers", StrictNetwork},
                  {"a strict host, heard from another port than it told", StrictHost},
+                 {"one machine heard from several addresses as its way changes", MovedLinks},
                  {"a waiting host's port kept open, a changed address told", WaitingHostAddress},
                  {"the relay's TURN client: digests, private addresses, an allocation", TurnClient},
                  {"the router's forward: UPnP (a taken port, chunked description), NAT-PMP, a private address, no router", RouterForward}}) {

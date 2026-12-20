@@ -1,7 +1,7 @@
 # Online play
 
-Two players, each on their own machine, play a match with **rollback** netcode; in the tag-team games, four players on
-up to four machines. Any mix of macOS, Linux, the Steam Deck and Windows can play each other.
+Two players, each on their own machine, play a match with **rollback** netcode; in the tag-team games and Warriors of
+Fate, four players on up to four machines. Any mix of macOS, Linux, the Steam Deck and Windows can play each other.
 
 ![The launcher's Online page: the Discord link, open matches, and hosting with the set format](screenshots/launcher-online.png)
 
@@ -52,7 +52,9 @@ effort: if the game reads a part of its program where the two sets still differ,
 
 Each game's own page has the same under Play, in its **Online** card. Codes try a direct connection without router
 setup; networks that block it need one of the alternatives below. The
-host is player 1. The game's window says it is waiting until the other player comes, or how many more a match of four
+host is player 1, unless **Preferred side** (each player's own, on the Online page) says otherwise: in a match of two a
+player who picks Player 1 or Player 2 gets it, and if both pick the same one it is chosen at random (the chat says so);
+the host playing while it waits (`--net-arcade`) stays player 1. The game's window says it is waiting until the other player comes, or how many more a match of four
 waits for (Esc gives up). From a terminal:
 
 ```sh
@@ -280,7 +282,7 @@ When anyone is watching, **N SPECTATORS** shows at the top right for the players
   (difficulty, timer, rounds, the Marvel games' game speed and turbo...) and the host's features that change play (free
   play, the slowdown, hidden characters, the stage chosen on the menu's Stage page...), for the match
   only (widescreen only when every player has it on: otherwise the match is 4:3, and the chat says so at the start; a
-  match of more than two machines is 4:3): the other player's own are left as they are. The host chooses them before hosting (the launcher's pages, or the in-game menu before choosing Host); during
+  match for more than two people is 4:3, but a beat-'em-up's, which is as the host has it): the other player's own are left as they are. The host chooses them before hosting (the launcher's pages, or the in-game menu before choosing Host); during
   the match the in-game menu shows them as the match has them and doesn't change them.
 - **Four players** (the tag-team games: X-Men vs. Street Fighter, Marvel Super Heroes vs. Street Fighter, Marvel vs.
   Capcom): with **Tag team** at **2 vs 2** on the host (Alternative modes), a match is four people, on two, three or
@@ -293,6 +295,11 @@ When anyone is watching, **N SPECTATORS** shows at the top right for the players
   the match's, and so are the modes made for it (Marvel vs. Capcom's Cross Fever). With **Co-op vs. computer** the two
   players are one team against the computer, one at each machine. The rest is as for two: rollback, the checks, the
   names (each of a side's people along the top, on its side).
+- **Three or four players in the beat-'em-ups** (Warriors of Fate, Cadillacs and Dinosaurs, Alien vs. Predator, Armored Warriors, Captain Commando, The King of
+  Dragons and Final Fight Anniversary Edition): the same, with **Players in the match** on
+  the host's Online page, 2 unless chosen: 3 or 4, as many as the host's Board page seats (Players, or Captain
+  Commando's Cabinet). All play together, each on their own machine or two at one, side by side: 1+1+1+1, 2+1+1, 2+2,
+  1+1+1 and 2+1. Widescreen is the host's for all in it.
 - **Rollback**: each machine runs the game with every player's controls, its own players' held back by its own delay
   (0 frames unless chosen; `--net-delay N`, 0 to 8), and the others' guessed until they come. When a guess
   was wrong, the game goes back to that frame and runs on again with the real ones, unseen and unheard, in the time of
@@ -326,7 +333,7 @@ When anyone is watching, **N SPECTATORS** shows at the top right for the players
   names and streak on one line, clear of the life bars and a game's second bars (Hide names, on the Online page, hides
   them and the streaks).
 - **Chat**: press T on the keyboard, a gamepad's right stick click, or the touch screen's Chat button, type a line and
-  press Enter (Esc, or the click again, puts it away). The Steam Deck and phones show their own on-screen keyboard.
+  press Enter (Esc, or the click again, puts it away; the launcher's Controllers page can turn the click off). The Steam Deck and phones show their own on-screen keyboard.
   The last few lines show at the bottom left for a few seconds, and under them how to chat (as a match begins) and
   how to send or put away the line you're typing. Chat goes straight from one game to the other, as the
   controls do (through the host's to the others, with more machines): nothing of it passes through our service. While you type, the keyboard is the chat's, so a keyboard
