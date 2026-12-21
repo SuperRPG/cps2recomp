@@ -114,6 +114,8 @@ Tested on Trimui Brick (NextUI): `dino` (CPS-1) and `sfa2` (CPS-2) verified on h
 | `cybots` | Cyberbots: Fullmetal Madness | `cybots.zip` |
 | `cybotsj` | Cyberbots: Fullmetal Madness Japan | `cybotsj.zip` |
 | `daimakair` | Ghouls n Ghosts Japan | `daimakair.zip` |
+| `ddsom` | Dungeons & Dragons: Shadow over Mystara | `ddsomu.zip` |
+| `ddtod` | Dungeons & Dragons: Tower of Doom | `ddtod.zip` |
 | `dimahoo` | Dimahoo | `dimahoou.zip` |
 | `dino` | Cadillacs and Dinosaurs | `dino.zip` |
 | `dinoj` | Cadillacs and Dinosaurs Japan | `dinoj.zip` |
