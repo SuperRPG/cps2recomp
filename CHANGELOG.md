@@ -2,6 +2,39 @@
 
 ## Unreleased
 
+- **Super Street Fighter II Turbo: Akuma on the character screen** (Hidden characters, Game page: **Beside the grid**). He has
+  his own place with his face, right of M. Bison: move there and press any button, no code. The three punches for Akuma
+  and two buttons for an old version still work, and are what the choice **Buttons** (On, before) gives alone. In the
+  Japanese and the USA and World sets.
+- **Dungeons & Dragons: Shadow over Mystara** (early; `games/ddsom`, set `ddsomu`, USA 960619, and `ddsomj` and
+  `ddsoma`, Japan and Asia 960619): Capcom's 1996 fantasy beat-'em-up for up to four players at one machine or online
+  (four on one chute in Enhanced), with the Fighter, the Cleric, the Elf, the Dwarf, the Thief and the Magic-User. Free
+  play (the board's own, kept in its settings memory), straight to the title, cheats (infinite health, infinite time:
+  the stage's clock and its HURRY UP stand still, and infinite silver), score attack, attract mode (all of it, or only
+  the story or the demonstrations), the custom soundtrack, the ranking kept from one play to the next, and the board's
+  settings on the Board page (players and chutes, difficulty, continue, demo sound).
+- **Dungeons & Dragons: Tower of Doom** (early; `games/ddtod`, set `ddtod`, Europe 940412): Capcom's 1993 fantasy
+  beat-'em-up for up to four players at one machine or online, with the Fighter, the Cleric, the Elf and the Dwarf, who
+  level up, shop and choose their way across the map. Free play (the board's own, which its test menu hides), straight to
+  the title, cheats (infinite health, infinite time: the stage's hidden clock that ends a game with TIME OVER, and
+  infinite silver), score attack, attract mode (all of it, or only the story, the demonstrations or the characters'
+  files), the custom soundtrack, the ranking kept from one play to the next, and the board's settings on the Board page
+  (players and chutes, difficulty, continue, demo sound and its five languages).
+- **Four players with four buttons each** (`board = cps2 four_buttons` in a game.cfg): Capcom's four-player cabinet
+  (MAME's `cps2_4p4b`) has each player's fourth button on the top line of its byte, players 1 and 2 at 804000 and 3
+  and 4 at 804010; the machine read players 3 and 4 there with three buttons, and nobody's fourth.
+- **Muscle Bomber Duo in widescreen** (Display page, off unless switched on): the whole game in 16:9. In a match more of
+  the ring and the crowd on each side, in all eight of the ladder's rings, and the wrestlers go to the wide picture's
+  edges (the camera waits as long before it follows them); the front corner posts and their ropes are drawn wherever the
+  wide picture shows them, and so are the wrestlers and everyone else who comes in from the sides. The entrances show
+  the arena right to its ends, their lasers and spotlights across the whole picture. The title, the select, the versus
+  screen, the results and the ratings have their backgrounds carried on to the sides, and the ending's bars, text box
+  and credits pages reach the picture's edges.
+- Added **Korean** to the launcher and in-game menus. Expanded Brazilian Portuguese and Spanish coverage
+  for the library, filters, game setup, controller help, online play and replays. The original arcade text is unchanged.
+
+- **Show side art folder**: a row on Display > Bezels and side art that opens the folder your own left.png,
+  right.png and split.png go in; a picture put there shows at once, without starting the game again.
 - **The King of Dragons** (early; `games/kod`, set `kod`, World 910805, and `kodj`, Japan 910805): Capcom's 1991
   fantasy beat-'em-up on the classic CPS-1, for up to three players at one machine or online, or four with the port's own
   fourth player (the Board page's Players: its panel among four of 12 columns, the title's four chutes), with the Elf,

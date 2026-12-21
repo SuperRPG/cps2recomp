@@ -60,8 +60,10 @@ for how split, merged and non-merged sets work and why files may be missing.
 | [**Vampire Savior 2**](games/vsav2/README.md) (1997) | `vsav2` (Japan 970913) | Donovan, Phobos and Pyron back; in English too, with the [English Translation](games/vsav2/README.md#in-english) patch, and with Gallon, Aulbath, Sasquatch and Dee in [Vampire Savior 2 Arrange](games/vsav2/README.md#vampire-savior-2-arrange); all five Darkstalkers games in one in [Darkstalkers Chronicle EX](games/vsav2/README.md#darkstalkers-chronicle-ex) |
 | [**Vampire Hunter 2**](games/vhunt2/README.md) (1997) | `vhunt2` (Japan 970929) | Night Warriors' cast on Vampire Savior's engine; in English too, with the [English Translation](games/vhunt2/README.md#in-english) patch, and with Jedah, Lilith, Q-Bee, B.B. Hood and Dee in [Night Warriors 2 Arrange](games/vhunt2/README.md#night-warriors-2-arrange) |
 | [**Vampire Savior Definitive**](games/vsav_definitive/README.md) (beta) | `vsavj` and `vsav2` (and `dstlk`, `nwarr`, `sfa`, `sfa2u`, `sfa3u`, `ssf2xjr1`, `msh`, `xmvsf`, `mshvsf`, `mvsc`, `xmcota`, `sgemf`, `cybots`, `sf2`, `sf2ce`, `sf2hf` for their stages) | Vampire Savior with all eighteen characters, and other games' stages |
-| [**Alien vs. Predator**](games/avsp/README.md) (1994) | `avspu` (USA 940520) | Beat-'em-up: three players, a stage to start at, score attack |
-| [**Armored Warriors**](games/armwar/README.md) (1994) | `armwar` (Europe 941024) | Mech beat-'em-up: three players, a stage to start at, score attack, stage and model viewers, free play, cheats |
+| [**Alien vs. Predator**](games/avsp/README.md) (1994) | `avspu` (USA 940520) | Beat-'em-up: three players, or four with the port's own, a stage to start at, score attack |
+| [**Armored Warriors**](games/armwar/README.md) (1994) | `armwar` (Europe 941024) | Mech beat-'em-up: three players, or four with the port's own, a stage to start at, score attack, stage and model viewers, free play, cheats |
+| [**Dungeons & Dragons: Tower of Doom**](games/ddtod/README.md) (1993, early) | `ddtod` (Europe 940412) | Fantasy beat-'em-up: four players with four buttons each, four characters who level up, the shops and the map's choices, five languages, score attack, free play, cheats |
+| [**Dungeons & Dragons: Shadow over Mystara**](games/ddsom/README.md) (1996, early) | `ddsomu` (USA 960619) | Fantasy beat-'em-up: four players with four buttons each, six characters who level up and cast spells, score attack, free play, cheats |
 | [**Street Fighter II: The World Warrior**](games/sf2/README.md) (1991, CPS-1) | `sf2` (World 910522) | The first, eight characters to choose; on the classic CPS-1 |
 | [**Street Fighter II: Champion Edition**](games/sf2ce/README.md) (1992, CPS-1) | `sf2ce` (World 920513) | The bosses playable, mirror matches; on the classic CPS-1 |
 | [**Street Fighter II: Champion Edition (Japan)**](games/sf2cej/README.md) (1992, CPS-1) | `sf2cejb` (Japan 920513), [`sf2cejc`](games/sf2cejc/README.md) (Japan 920803) | The Japanese board's own program: Japanese names and quotes, versus on 1 credit |
@@ -69,17 +71,17 @@ for how split, merged and non-merged sets work and why files may be missing.
 | [**Street Fighter II: Hyper Fighting CSL Edition**](games/sf2hf_csl/README.md) (CPS-1 mod) | `sf2hf_csl` (Corner Store Legends Edition) | Hyper Fighting mod: ~20 colours per fighter, 2P stage select, stun/reversal callouts, cleaned-up stages |
 | [**Street Fighter II: Hyper Fighting CSL Remix Edition**](games/sf2hf_cslr/README.md) (CPS-1 mod) | `sf2hf_cslr` (CSL Remix Edition) | Hyper Fighting balance mod, the first CSL mod: more even characters, Super Turbo dizzy, the CSL extras |
 | [**Ghouls'n Ghosts**](games/ghouls/README.md) (1988, CPS-1) | `ghouls` (World), [`daimakair`](games/daimakair/README.md) (Japan, resale) | Platform game; classic CPS-1 with YM2151 and OKI sound |
-| [**Cadillacs and Dinosaurs**](games/dino/README.md) (1993, CPS-1) | `dino` (World 930201), [`dinoj`](games/dinoj/README.md) (Japan 930201) | Beat-'em-up: three players, a stage to start at, score attack |
+| [**Cadillacs and Dinosaurs**](games/dino/README.md) (1993, CPS-1) | `dino` (World 930201), [`dinoj`](games/dinoj/README.md) (Japan 930201) | Beat-'em-up: three players, or four with the port's own in `dino`, a stage to start at, score attack |
 | [**The Punisher**](games/punisher/README.md) (1993, CPS-1) | `punisheru` (USA 930422), [`punisherj`](games/punisherj/README.md) (Japan 930422) | Beat-'em-up: two players, a stage to start at, score attack |
-| [**Warriors of Fate**](games/wof/README.md) (1992, CPS-1) | `wof` (World 921031) | Beat-'em-up: three players (four with the port's own fourth), widescreen, a round to start at, score attack, stage viewer |
+| [**Warriors of Fate**](games/wof/README.md) (1992, CPS-1) | `wof` (World 921031) | Beat-'em-up: three players, or four with the port's own, widescreen, a round to start at, score attack, stage viewer |
 | [**Final Fight**](games/ffight/README.md) (1989, CPS-1) | `ffight` (World, set 1) | Beat-'em-up: two players, a stage to start at, score attack, stage viewer |
 | [**Final Fight Anniversary Edition**](games/ffightae/README.md) (2022, by [Arcade Atavism](https://www.patreon.com/arcade_atavism)) | `ffightae_cps2`, made from your `ffight` and `sfa3` by [its installer](https://github.com/originalgrego/FinalFightAE-CPS2-Installer) | Arcade Atavism's CPS-2 remake of Final Fight: three players, QSound, a stage to start at, score attack, stage viewer |
 | [**Captain Commando**](games/captcomm/README.md) (1991, CPS-1) | `captcomm` (World 911202) | Beat-'em-up: four players, widescreen, a stage to start at, score attack, stage viewer |
 | [**The King of Dragons**](games/kod/README.md) (1991, CPS-1, early) | `kod` (World 910805) | Fantasy beat-'em-up: three players, or four with the port's own, five characters who level up, a stage to start at, score attack, stage viewer |
 | [**Saturday Night Slam Masters**](games/slammast/README.md) (1993, CPS-1, early) | `slammastu` (USA 930713) | Wrestling: up to four players, free play, cheats |
-| [**Muscle Bomber Duo**](games/mbombrd/README.md) (1993, CPS-1, early) | `mbombrd` (World 931206) | Wrestling, two against two: up to four players, free play, cheats |
+| [**Muscle Bomber Duo**](games/mbombrd/README.md) (1993, CPS-1, early) | `mbombrd` (World 931206) | Wrestling, two against two: up to four players, widescreen, free play, cheats |
 | [**Ring of Destruction**](games/ringdest/README.md) (1994, CPS-2, early) | `ringdest` (Europe 940902) | Fighting: free play, cheats |
-| [**Capcom Sports Club**](games/csclub/README.md) (1997, CPS-2, early) | `csclub` (Europe 971017) | Soccer, basketball and tennis, or one alone (Kick Stars, Smash Stars, Dunk Stars); soccer co-op and golden goal, extra and secret teams; widescreen, cheats |
+| [**Capcom Sports Club**](games/csclub/README.md) (1997, CPS-2) | `csclub` (Europe 971017) | Soccer, basketball and tennis, or one alone (Kick Stars, Smash Stars, Dunk Stars); soccer co-op and golden goal, extra and secret teams; widescreen, cheats |
 | [**Giga Wing**](games/gigawing/README.md) (1999) | `gigawing` (USA 990222) | Shoot-'em-up: training mode, true hit boxes, score attack, caravan, boss rush |
 | [**Mars Matrix**](games/mmatrix/README.md) (2000) | `mmatrix` (USA 000412) | Takumi's vertical shoot-'em-up: training mode, true hit boxes, score attack, caravan, boss rush |
 | [**Progear**](games/progear/README.md) (2001) | `progearu` (USA 010117) | Cave's horizontal shoot-'em-up: training mode, true hit boxes, score attack, caravan, boss rush |
@@ -95,33 +97,14 @@ Each game's page has all it does, with pictures.
 | --- | --- | --- |
 | [![Street Fighter Alpha 2: training mode](docs/screenshots/sfa2/training.png)](games/sfa2/README.md) | [![Vampire Savior: training mode](docs/screenshots/vampire_savior/training.png)](games/vampire_savior/README.md) | [![Cadillacs and Dinosaurs: three players](docs/screenshots/dino/three-players.png)](games/dino/README.md) |
 
-## Four players in Alien vs. Predator
+## Four players in the three-player games
 
-Alien vs. Predator is a three-player game; the port adds a fourth player of its own. Choose "Four, one
-chute" or "Four, a chute each" in the Board page's **Players** setting: a fourth panel at the top of the screen, a
-"4P" cursor at the character select, its own credits and place in the high scores, and enemies as for three.
-[More on the game's page](games/avsp/README.md#four-players).
-
-## Four players in Armored Warriors
-
-Armored Warriors is a three-player game, but its program has a fourth player that none of the board's settings
-switch on. The port switches it on: choose "Four, one chute" or "Four, a chute each" in the Board page's **Players**
-setting, with every panel laid out for four and enemies as for three.
-[More on the game's page](games/armwar/README.md#four-players).
-
-## Four players in Cadillacs and Dinosaurs
-
-Cadillacs and Dinosaurs is a three-player game; the port adds a fourth player of its own, in `dino`. Choose "Four, a
-chute each" or "Four, one chute" in the Board page's **Players** setting: the fourth's panel among the others', its
-own cursor and box at the character select, the team attack with any of the others, and enemies as for three.
-[More on the game's page](games/dino/README.md#four-players).
-
-## Four players in Warriors of Fate
-
-Warriors of Fate is a three-player game; the port adds a fourth player of its own. Choose "Four, a chute each" or
-"Four, one chute" in the Board page's **Players** setting: four panels along the top, the fourth's own "4P" cursor at
-the select, its column in the round's tally, a seat at the eating contest, and enemies as for three.
-[More on the game's page](games/wof/README.md#four-players).
+[Alien vs. Predator](games/avsp/README.md#four-players), [Armored Warriors](games/armwar/README.md#four-players),
+[Cadillacs and Dinosaurs](games/dino/README.md#four-players) (`dino`), [Warriors of
+Fate](games/wof/README.md#four-players) and [The King of Dragons](games/kod/README.md#four-players) were made for three
+players; the port adds a fourth. Choose "Four, one chute" or "Four, a chute each" in the Board page's **Players**
+setting: the fourth has its own panel and "4P" cursor, credits and place in the high scores, and the enemies come as for
+three.
 
 ## Training mode
 
@@ -168,8 +151,8 @@ Linux, the Steam Deck and Windows can play each other.
   timer, rounds); cheats are off.
 - **Four players**: in the tag-team games, with Tag team at 2 vs 2 on the host, a match is four people, each on their
   own machine or two at a machine (**People at this machine** on the Online page), all joining with the one code. The
-  beat-'em-ups with three or four players play online with all of them too (**Players in the match**, on the host's
-  Online page) ([more](docs/ONLINE.md)).
+  games with three or four players play online with all of them too (**Players in the match**, on the host's Online
+  page) ([more](docs/ONLINE.md)).
 - **Ball battle and tag team online**: in two-person matches, the host starts either from its page in the in-game menu
   (Esc), at once for both, with the host's options. The other player changes their own fighter from their menu (the
   game pauses for both meanwhile), and the mode starts again with it.
@@ -199,8 +182,8 @@ Linux, the Steam Deck and Windows can play each other.
 - **A PC that only plays**: the launcher can open with the computer, full screen, straight into a game, and restart or
   shut the computer down from the game's menu, so a stick is all it needs (the launcher's Start up card).
   Each game also starts by itself from a command or a frontend ([more](docs/CABINET.md)).
-- **Widescreen** in the fighting games, Warriors of Fate and Captain Commando: 16:9, with more of the stage on each
-  side ([more](docs/PICTURE.md#widescreen)).
+- **Widescreen** in the fighting games, Warriors of Fate, Captain Commando and Muscle Bomber Duo: 16:9, with more of
+  the stage on each side ([more](docs/PICTURE.md#widescreen)).
 - **Other games' stages**: Vampire Savior Definitive, the other Vampire Savior games, the Alpha games and the Street
   Fighter II games can fight on every other fighting game's stages in the collection, as those games show them, their
   music too, the classic CPS-1 Street Fighter IIs' among them. Each needs that game's ROM set.
@@ -238,7 +221,7 @@ Linux, the Steam Deck and Windows can play each other.
   game (Game, Display, Sound, Online, Training, Modes, Stage, Cheats, Capture), rewind and a practice point, speed and
   pause, frame advance; for a keyboard, a gamepad (LB/RB change tab, X puts an option back) or the mouse. On an arcade
   monitor it is drawn at the board's own resolution, sharp on a 15 kHz CRT.
-- **English, Brazilian Portuguese or Spanish** in the launcher and every game's menu: chosen once in the launcher (or
+- **English, Brazilian Portuguese, Spanish or Korean** in the launcher and every game's menu: chosen once in the launcher (or
   the system's language). The games' own words are left as they are.
 - **The board's speed**: the processor runs as on the real board, so every game plays at the board's speed and
   slows down where and as much as the board does: matched to real CPS-1 and CPS-2 boards' measured timing
@@ -361,8 +344,8 @@ The repository holds no game data and nothing derived from it.
 This project is not affiliated with, endorsed by, or sponsored by Capcom or Marvel. *Street Fighter*, *Super Puzzle
 Fighter*, *Super Gem Fighter*, *Pocket Fighter*, *Vampire Savior*, *Vampire Hunter*, *Night Warriors*, *Darkstalkers*, *Mega Man*,
 *Ghouls'n Ghosts*, *Strider*, *Captain Commando*, *The King of Dragons*, *Cyberbots*, *Giga Wing*, *Mars Matrix*, *Progear*, *Dimahoo*, *1941: Counter Attack*, *19XX: The War Against Destiny* and *1944: The Loop Master* are trademarks of Capcom Co., Ltd.; *X-Men*, *Marvel Super Heroes*,
-*The Punisher* and their characters are trademarks of Marvel Characters, Inc.; *Alien vs. Predator*, *Cadillacs and Dinosaurs* and
-*Warriors of Fate* are trademarks of their owners; "CPS-1", "CPS-2" and "QSound" are names and trademarks of their
+*The Punisher* and their characters are trademarks of Marvel Characters, Inc.; *Alien vs. Predator*, *Cadillacs and Dinosaurs*,
+*Warriors of Fate* and *Dungeons & Dragons* are trademarks of their owners; "CPS-1", "CPS-2" and "QSound" are names and trademarks of their
 owners, used here only to say what the programs work with.
 
 ## Trimui Brick (NextUI)
